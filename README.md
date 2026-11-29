@@ -11,15 +11,15 @@ Use Kov directly from the terminal or with Claude Code, Codex CLI, Antigravity C
 Install the binary and Claude Code skills on macOS ARM64 or Linux x86-64:
 
 ```sh
-(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/download/v0.4.0/setup.sh | bash -s -- claude)
+(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- claude)
 ```
 
-Use `codex` or `agy` in place of `claude`. The installer downloads the binary from the [Kov v0.4.0 release](https://github.com/niko0xdev/kov100x/releases/tag/v0.4.0), checks SHA-256, installs Kov in `~/.local/bin`, and sets up the selected host. Ensure `~/.local/bin` is on `PATH` when launching your agent.
+Use `codex` or `agy` in place of `claude`. The installer downloads the binary from the [latest Kov release](https://github.com/niko0xdev/kov100x/releases/latest), checks SHA-256, installs Kov in `~/.local/bin`, and sets up the selected host. Ensure `~/.local/bin` is on `PATH` when launching your agent.
 
 If the repository is private, use GitHub CLI signed in with repository access:
 
 ```sh
-(set -o pipefail; gh release download v0.4.0 --repo github.com/niko0xdev/kov100x --pattern setup.sh --output - | bash -s -- claude)
+(set -o pipefail; gh release download --repo github.com/niko0xdev/kov100x --pattern setup.sh --output - | bash -s -- claude)
 ```
 
 | Host | Setup argument | Invoke the Kov skill in a new session |
@@ -40,7 +40,7 @@ GitHub CLI command in the README. Report the installation result and how to invo
 the Kov skill in a new session. If GitHub access is missing or setup
 reports a conflicting skill file, report the exact error.
 
-(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/download/v0.4.0/setup.sh | bash -s -- claude)
+(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- claude)
 ```
 
 ### Install from source
