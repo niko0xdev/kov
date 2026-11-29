@@ -167,6 +167,10 @@ Quick setup installs portable skills. The host's permission settings govern tool
 
 Choose `local_only` while trying Kov. With human confirmation via `kov sign --local --yes`, the workflow can produce `LOCAL_DONE` and an evidence report. Automatic merge requires authenticated approval, candidate-bound trusted evidence, and protected branch and queue controls. The GitHub workflow in this repository is a reference that requires additional wiring before use.
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for building, testing, and submitting changes. Report vulnerabilities through the [security policy](SECURITY.md).
+
 ## Development
 
 - `src/` contains the CLI, state reducer, contract compiler, verification gates, and persistence code.
