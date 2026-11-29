@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="308" viewBox="0 0 856 308" role="img" aria-labelledby="kov-overview-title kov-overview-desc" id="kov-overview-root">
+  <title id="kov-overview-title">From contract to evidence</title>
+  <desc id="kov-overview-desc">Kov verifies a committed Git candidate against a human-approved contract and records the results for an evidence report and the next permitted action.</desc>
+  <defs>
+      <style>#kov-overview-root { font-family: system-ui, sans-serif; }
+      #kov-overview-root figure { margin: 0; max-width: 856px; overflow-x: auto; }
+      #kov-overview-root .paper { fill: var(--paper); stroke: var(--rule); }
+      #kov-overview-root .core { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 2; }
+      #kov-overview-root .edge { fill: none; stroke: var(--muted); stroke-width: 1.7; marker-end: url(#kov-overview-arrow); }
+      #kov-overview-root .arrow { fill: var(--muted); }
+      #kov-overview-root .heading { fill: var(--ink); font-size: 28px; font-weight: 650; }
+      #kov-overview-root .name { fill: var(--ink); font-size: 20px; font-weight: 620; }
+      #kov-overview-root .core-name { fill: var(--ink); font-size: 26px; font-weight: 700; }
+      #kov-overview-root .core-detail { fill: var(--ink); font-size: 16px; }
+      #kov-overview-root .detail { fill: var(--muted); font-size: 15px; }</style>
+    <style>
+      svg {
+        --paper: #fafafa;
+        --card: #ffffff;
+        --ink: #1f1e21;
+        --muted: #525252;
+        --rule: #d4d4d4;
+        --accent: #3358d4;
+        --accent-tint: #eaf0ff;
+        font-family: system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        svg {
+          --paper: #1f1e21;
+          --card: #2a292d;
+          --ink: #fafafa;
+          --muted: #bdbdbd;
+          --rule: #454449;
+          --accent: #8da4ef;
+          --accent-tint: #29334e;
+        }
+      }
+      .paper { fill: var(--paper); stroke: var(--rule); }
+      .card { fill: var(--card); stroke: var(--rule); }
+      .core { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 2; }
+      .edge { fill: none; stroke: var(--muted); stroke-width: 1.7; marker-end: url(#kov-overview-arrow); }
+      .arrow { fill: var(--muted); }
+      .heading { fill: var(--ink); font-size: 28px; font-weight: 650; }
+      .name { fill: var(--ink); font-size: 20px; font-weight: 620; }
+      .core-name { fill: var(--ink); font-size: 26px; font-weight: 700; }
+      .core-detail { fill: var(--ink); font-size: 16px; }
+      .detail { fill: var(--muted); font-size: 15px; }
+    </style>
+    <marker id="kov-overview-arrow" orient="auto" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5">
+      <path class="arrow" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+
+  <rect class="paper" x="0.5" y="0.5" width="855" height="307" rx="12"/>
+  <text class="heading" x="28" y="55">From contract to evidence</text>
+
+  <path class="edge" d="M252 132 H270 Q278 132 278 140 V144 Q278 152 286 152 H302"/>
+  <path class="edge" d="M252 232 H270 Q278 232 278 224 V220 Q278 212 286 212 H302"/>
+  <path class="edge" d="M552 152 H570 Q578 152 578 144 V140 Q578 132 586 132 H602"/>
+  <path class="edge" d="M552 212 H570 Q578 212 578 220 V224 Q578 232 586 232 H602"/>
+
+  <g>
+    <rect class="card" x="28" y="92" width="224" height="80" rx="8"/>
+    <text class="name" x="48" y="126">Approved contract</text>
+    <text class="detail" x="48" y="150">Scope and required checks</text>
+  </g>
+  <g>
+    <rect class="card" x="28" y="192" width="224" height="80" rx="8"/>
+    <text class="name" x="48" y="226">Git candidate</text>
+    <text class="detail" x="48" y="250">Commit and tree</text>
+  </g>
+  <g>
+    <rect class="core" x="304" y="92" width="248" height="180" rx="8"/>
+    <text class="core-name" x="328" y="139">Kov CLI</text>
+    <text class="core-detail" x="328" y="174">Checks approval and scope</text>
+    <text class="core-detail" x="328" y="201">Runs verification gates</text>
+    <text class="core-detail" x="328" y="228">Records results</text>
+  </g>
+  <g>
+    <rect class="card" x="604" y="92" width="224" height="80" rx="8"/>
+    <text class="name" x="624" y="126">Evidence report</text>
+    <text class="detail" x="624" y="150">JSON and Markdown</text>
+  </g>
+  <g>
+    <rect class="card" x="604" y="192" width="224" height="80" rx="8"/>
+    <text class="name" x="624" y="226">Next action</text>
+    <text class="detail" x="624" y="250">Build, repair, or finish</text>
+  </g>
+</svg>

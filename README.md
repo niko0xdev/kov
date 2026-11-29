@@ -4,6 +4,8 @@ Kov is a Rust command-line tool for running software changes against a human-app
 
 Use Kov directly from the terminal or with Claude Code, Codex CLI, Antigravity CLI, or Pi. The host agent plans and implements the work. Kov validates state transitions and evaluates the checks.
 
+![An approved task contract and a Git candidate enter Kov, which checks the change and provides an evidence report and the next permitted action.](docs/images/kov-overview.svg)
+
 ## Use Kov with Codex, Claude Code, Antigravity, or Pi
 
 ### Quick setup
