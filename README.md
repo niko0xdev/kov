@@ -8,38 +8,46 @@ Use Kov directly from the terminal or with Claude Code, Codex CLI, Antigravity C
 
 ### Quick setup
 
-From a checkout of this repository, with Git and the pinned Rust toolchain installed:
+Install the binary and Claude Code skills in one command on macOS ARM64 or Linux x86-64. Sign in to GitHub CLI first with an account that has access to this private repository.
 
 ```sh
-cargo install --path . --locked
+(set -o pipefail; gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/niko0xdev/kov100x/contents/setup.sh?ref=v0.4.0-dev.1' | bash -s -- claude)
 ```
 
-Run one command for your agent, then start a new agent session in your project.
+Use `codex` or `agy` in place of `claude` when needed. The installer checks the binary's SHA-256 checksum, installs it in `~/.local/bin`, and runs `kov setup` for the chosen host. This command uses the [private development prerelease](https://github.com/niko0xdev/kov100x/releases/tag/v0.4.0-dev.1). Ensure `~/.local/bin` is on `PATH` when launching your agent.
 
-| Host | Setup command | Invoke the Kov skill |
+| Host | Setup argument | Invoke the Kov skill in a new session |
 | --- | --- | --- |
-| [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) | `kov setup codex` | Select `$kov` or use `/skills` |
-| [Claude Code CLI](https://code.claude.com/docs/en/quickstart) | `kov setup claude` | Type `/kov` |
-| [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | `kov setup agy` | Type `/kov` |
-
-If your shell cannot find `kov`, add Cargo's binary directory to `PATH`, usually with `export PATH="$HOME/.cargo/bin:$PATH"`. If your installed Kov lacks the `setup` subcommand, reinstall from the current checkout with `cargo install --path . --locked --force`.
+| [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) | `codex` | Select `$kov` or use `/skills` |
+| [Claude Code CLI](https://code.claude.com/docs/en/quickstart) | `claude` | Type `/kov` |
+| [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | `agy` | Type `/kov` |
 
 ### Set up from one prompt
 
-Paste this into the coding agent you want to use:
+Paste this into the agent you want to configure:
 
 ```text
-Set up Kov for this coding agent. Use my Kov source checkout or clone
-git@github.com:niko0xdev/kov100x.git if I have access. From that checkout,
-run cargo install --path . --locked. Ensure Kov is on PATH for this
-session and check kov setup --help. If setup is missing, reinstall
-with cargo install --path . --locked --force. Run the setup command
-for this host: kov setup codex, kov setup claude, or kov setup agy.
-Report the command result and how I can invoke the Kov skill in a new
-session. If setup reports a conflicting skill file, show me its path.
+Install Kov for this agent using the pre-built binary. Run the
+one-line installer below, replacing claude with codex or agy if that
+matches this host. Report the installation result and how to invoke
+the Kov skill in a new session. If GitHub access is missing or setup
+reports a conflicting skill file, report the exact error.
+
+(set -o pipefail; gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/niko0xdev/kov100x/contents/setup.sh?ref=v0.4.0-dev.1' | bash -s -- claude)
 ```
 
-`kov setup` copies the four embedded Kov skills and their references into the host's user skill directory. Running it again reuses identical files. If setup reports a different file at a target path, back up and move that file before retrying.
+### Install from source
+
+From a checkout of this repository with Git and the pinned Rust toolchain installed:
+
+```sh
+cargo install --path . --locked
+kov setup claude
+```
+
+Use `kov setup codex` or `kov setup agy` for the other hosts. Ensure Cargo's binary directory is on `PATH`, usually with `export PATH="$HOME/.cargo/bin:$PATH"`. If your installed Kov lacks the `setup` subcommand, reinstall with `cargo install --path . --locked --force`.
+
+`kov setup` installs the four embedded skills and their references. Running it again reuses identical files. If it reports a different file at a target path, back up and move that file before retrying.
 
 ### Run a first task
 
@@ -135,6 +143,6 @@ Choose `local_only` while trying Kov. With human confirmation via `kov sign --lo
 - `assets/` contains the embedded skills and host integrations.
 - `tests/` contains acceptance, property, host integration, and end-to-end tests.
 
-Run `cargo test --locked` from the Kov checkout. The Go end-to-end fixture uses a Go toolchain on `PATH`.
+Run `cargo test --locked` from the Kov checkout. Use `bash scripts/package-binary.sh` on each supported native platform to produce a release binary and its SHA-256 file in `dist/`. The Go end-to-end fixture uses a Go toolchain on `PATH`.
 
 Kov is licensed under [Apache 2.0](LICENSE).
