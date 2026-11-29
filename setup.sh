@@ -19,11 +19,9 @@ case "$(uname -s)/$(uname -m)" in
     *) fail 'Pre-built binaries are available for macOS ARM64 and Linux x86-64. See the README to build from source.' ;;
 esac
 
-command -v gh >/dev/null || fail 'Install GitHub CLI (gh) and sign in to access this private repository.'
-export GH_PROMPT_DISABLED=1
-
 repo=github.com/niko0xdev/kov100x
-release=v0.4.0-dev.1
+release=v0.4.0
+release_url="https://$repo/releases/download/$release"
 asset="kov-$platform"
 work_dir=$(mktemp -d)
 staged=
@@ -34,9 +32,16 @@ cleanup() {
     fi
 }
 trap cleanup EXIT
-if ! gh release download "$release" --repo "$repo" --dir "$work_dir" \
-    --pattern "$asset" --pattern "$asset.sha256"; then
-    fail "Could not download $asset from $release. Check your GitHub CLI sign-in and repository access."
+if ! {
+    command -v curl >/dev/null &&
+        curl -fsL --proto '=https' --proto-redir '=https' "$release_url/$asset" -o "$work_dir/$asset" &&
+        curl -fsL --proto '=https' --proto-redir '=https' "$release_url/$asset.sha256" -o "$work_dir/$asset.sha256"
+}; then
+    command -v gh >/dev/null || fail "Could not download $asset from $release. For a private repository, install GitHub CLI and sign in."
+    if ! GH_PROMPT_DISABLED=1 gh release download "$release" --repo "$repo" --dir "$work_dir" --clobber \
+        --pattern "$asset" --pattern "$asset.sha256"; then
+        fail "Could not download $asset from $release. Check the release assets and your repository access."
+    fi
 fi
 
 # Check the recorded checksum against the expected file before executing it.
