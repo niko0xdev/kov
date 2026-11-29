@@ -11,10 +11,10 @@ Use Kov directly from the terminal or with Claude Code, Codex CLI, Antigravity C
 Install the binary and Claude Code skills in one command on macOS ARM64 or Linux x86-64. Sign in to GitHub CLI first with an account that has access to this private repository.
 
 ```sh
-(set -o pipefail; gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/niko0xdev/kov100x/contents/setup.sh?ref=main' | bash -s -- claude)
+(set -o pipefail; gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/niko0xdev/kov100x/contents/setup.sh?ref=v0.4.0-dev.1' | bash -s -- claude)
 ```
 
-Use `codex` or `agy` in place of `claude` when needed. The installer checks the binary's SHA-256 checksum, installs it in `~/.local/bin`, and runs `kov setup` for the chosen host. It uses the latest successful [main build](https://github.com/niko0xdev/kov100x/actions/workflows/build-binaries.yml?query=branch%3Amain+event%3Apush). If the artefact expires, rerun the build or install from source. Ensure `~/.local/bin` is on `PATH` when launching your agent.
+Use `codex` or `agy` in place of `claude` when needed. The installer checks the binary's SHA-256 checksum, installs it in `~/.local/bin`, and runs `kov setup` for the chosen host. This command uses the [private development prerelease](https://github.com/niko0xdev/kov100x/releases/tag/v0.4.0-dev.1). Ensure `~/.local/bin` is on `PATH` when launching your agent.
 
 | Host | Setup argument | Invoke the Kov skill in a new session |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ matches this host. Report the installation result and how to invoke
 the Kov skill in a new session. If GitHub access is missing or setup
 reports a conflicting skill file, report the exact error.
 
-(set -o pipefail; gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/niko0xdev/kov100x/contents/setup.sh?ref=main' | bash -s -- claude)
+(set -o pipefail; gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/niko0xdev/kov100x/contents/setup.sh?ref=v0.4.0-dev.1' | bash -s -- claude)
 ```
 
 ### Install from source
@@ -143,6 +143,6 @@ Choose `local_only` while trying Kov. With human confirmation via `kov sign --lo
 - `assets/` contains the embedded skills and host integrations.
 - `tests/` contains acceptance, property, host integration, and end-to-end tests.
 
-Run `cargo test --locked` from the Kov checkout. The Go end-to-end fixture uses a Go toolchain on `PATH`.
+Run `cargo test --locked` from the Kov checkout. Use `bash scripts/package-binary.sh` on each supported native platform to produce a release binary and its SHA-256 file in `dist/`. The Go end-to-end fixture uses a Go toolchain on `PATH`.
 
 Kov is licensed under [Apache 2.0](LICENSE).
