@@ -2,7 +2,7 @@
 
 Kov is a Rust command-line tool for running software changes against a human-approved task contract. A contract records what may change, what must pass, and how the change may be delivered. Kov checks the committed Git candidate and records the evidence against the exact contract, policy, and candidate it verified.
 
-Use Kov directly from the terminal or with Claude Code, Codex CLI, or Pi. The host agent plans and implements the work. Kov validates state transitions and evaluates the checks.
+Use Kov directly from the terminal or with Claude Code, Codex CLI, Antigravity CLI, or Pi. The host agent plans and implements the work. Kov validates state transitions and evaluates the checks.
 
 ## Quick start
 
@@ -22,6 +22,7 @@ Open the [getting started guide](docs/getting-started.md) to initialise a task i
 | --- | --- |
 | Understand the components, task lifecycle, and evidence flow | [Architecture diagrams](docs/architecture/README.md) |
 | Inspect the SQLite schema and recovery behaviour | [Persistence and migrations](docs/architecture-and-migrations.md) |
+| Install and use Kov with Codex, Claude Code, or Antigravity | [Host setup and usage](docs/host-guides.md) |
 | Check host support and tested versions | [Host compatibility matrix](docs/host-compatibility-matrix.md) |
 | Integrate with protected GitHub CI | [GitHub integration and wiring required](integrations/github/README.md) |
 | Inspect contracts or build an integration | [JSON schemas](schemas/), [example policies](policies/), and [CLI protocol](assets/skills/shared/references/cli-protocol.md) |
