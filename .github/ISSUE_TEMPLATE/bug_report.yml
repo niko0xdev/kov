@@ -1,0 +1,28 @@
+name: Bug report
+description: Report unexpected behaviour in Kov.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a vulnerability, use the [security policy](https://github.com/niko0xdev/kov100x/blob/main/SECURITY.md). Remove credentials and private project data from your report.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the output of kov --version, OS and architecture, and the host CLI and version if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a small example or list the commands you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: Expected and actual behaviour
+      description: Include the relevant error code or a short, sanitised output excerpt.
+    validations:
+      required: true
