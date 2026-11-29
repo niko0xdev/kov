@@ -1,6 +1,6 @@
 # Kov host compatibility matrix
 
-For the setup and usage instructions for Codex CLI, Claude Code CLI, and Antigravity CLI, see the [host guide](../README.md#use-kov-with-codex-claude-code-or-antigravity). Run `kov setup codex`, `kov setup claude`, or `kov setup agy` to install the user skills. The host controls hook registration.
+For the setup and usage instructions for Codex CLI, Claude Code CLI, Antigravity CLI, and Pi, see the [host guide](../README.md#use-kov-with-codex-claude-code-antigravity-or-pi). Run `kov setup codex`, `kov setup claude`, `kov setup agy`, or `kov setup pi` to install the user skills. The host controls hook registration.
 
 Tested on macOS ARM64 (`aarch64-apple-darwin`) against real host CLIs via `kov doctor --json` and `tests/host_integration.rs`:
 

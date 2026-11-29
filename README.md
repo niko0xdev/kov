@@ -4,43 +4,66 @@ Kov is a Rust command-line tool for running software changes against a human-app
 
 Use Kov directly from the terminal or with Claude Code, Codex CLI, Antigravity CLI, or Pi. The host agent plans and implements the work. Kov validates state transitions and evaluates the checks.
 
-## Use Kov with Codex, Claude Code, or Antigravity
+## Use Kov with Codex, Claude Code, Antigravity, or Pi
 
 ### Quick setup
 
-Install the binary and Claude Code skills on macOS ARM64 or Linux x86-64:
+Choose your coding agent to install Kov and its skills on macOS ARM64 or Linux x86-64.
+
+<details open>
+<summary>Claude Code</summary>
 
 ```sh
 (set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- claude)
 ```
 
-Use `codex` or `agy` in place of `claude`. The installer downloads the binary from the [latest Kov release](https://github.com/niko0xdev/kov100x/releases/latest), checks SHA-256, installs Kov in `~/.local/bin`, and sets up the selected host. Ensure `~/.local/bin` is on `PATH` when launching your agent.
+In a new Claude Code session, type `/kov`.
 
-If the repository is private, use GitHub CLI signed in with repository access:
+</details>
+
+<details>
+<summary>Codex</summary>
 
 ```sh
-(set -o pipefail; gh release download --repo github.com/niko0xdev/kov100x --pattern setup.sh --output - | bash -s -- claude)
+(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- codex)
 ```
 
-| Host | Setup argument | Invoke the Kov skill in a new session |
-| --- | --- | --- |
-| [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) | `codex` | Select `$kov` or use `/skills` |
-| [Claude Code CLI](https://code.claude.com/docs/en/quickstart) | `claude` | Type `/kov` |
-| [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | `agy` | Type `/kov` |
+In a new Codex session, select `$kov` or use `/skills`.
+
+</details>
+
+<details>
+<summary>Antigravity CLI (AGY)</summary>
+
+```sh
+(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- agy)
+```
+
+In a new Antigravity session, type `/kov`.
+
+</details>
+
+<details>
+<summary>Pi</summary>
+
+```sh
+(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- pi)
+```
+
+In a new Pi session, type `/skill:kov`. See the [Pi skills guide](https://docs.pi.dev/latest/skills).
+
+</details>
+
+The installer checks the binary's SHA-256 checksum, installs Kov in `~/.local/bin`, and sets up the selected agent. Ensure that directory is on `PATH` when launching your agent. See the [latest Kov release](https://github.com/niko0xdev/kov100x/releases/latest).
 
 ### Set up from one prompt
 
 Paste this into the agent you want to configure:
 
 ```text
-Install Kov for this agent using the pre-built binary. Run the
-one-line installer below, replacing claude with codex or agy if that
-matches this host. For a private repository, use the authenticated
-GitHub CLI command in the README. Report the installation result and how to invoke
-the Kov skill in a new session. If GitHub access is missing or setup
-reports a conflicting skill file, report the exact error.
-
-(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- claude)
+Install Kov for this agent. Open https://github.com/niko0xdev/kov100x#quick-setup
+and run the command for this host. Report the installation result and
+how to invoke the Kov skill in a new session.
 ```
 
 ### Install from source
@@ -52,13 +75,13 @@ cargo install --path . --locked
 kov setup claude
 ```
 
-Use `kov setup codex` or `kov setup agy` for the other hosts. Ensure Cargo's binary directory is on `PATH`, usually with `export PATH="$HOME/.cargo/bin:$PATH"`. If your installed Kov lacks the `setup` subcommand, reinstall with `cargo install --path . --locked --force`.
+Use `kov setup codex`, `kov setup agy`, or `kov setup pi` for the other hosts. Ensure Cargo's binary directory is on `PATH`, usually with `export PATH="$HOME/.cargo/bin:$PATH"`. If your installed Kov lacks the `setup` subcommand, reinstall with `cargo install --path . --locked --force`.
 
 `kov setup` installs the four embedded skills and their references. Running it again reuses identical files. If it reports a different file at a target path, back up and move that file before retrying.
 
 ### Run a first task
 
-Use the [scratch repository setup](docs/getting-started.md#start-a-task) to create task `DEMO-001`. From that workspace, launch your chosen host. Select `$kov` in Codex or start the prompt with `/kov` in Claude Code or Antigravity.
+Use the [scratch repository setup](docs/getting-started.md#start-a-task) to create task `DEMO-001`. From that workspace, launch your chosen host. Invoke the Kov skill using the instruction for your agent in [Quick setup](#quick-setup).
 
 ```text
 Use Kov for task DEMO-001. First run kov status and kov next with the
@@ -107,7 +130,7 @@ A successful run reports `LOCAL_DONE` and writes `.kov/evidence.json` and `.kov/
 
 #### Resume in a different host
 
-Open the **same Git worktree** that holds the task's `.kov/state.db`. Attach the new host and read the next action. The example switches to Antigravity. Use `--host codex` or `--host claude` for the other CLIs.
+Open the **same Git worktree** that holds the task's `.kov/state.db`. Attach the new host and read the next action. The example switches to Antigravity. Use `--host codex`, `--host claude`, or `--host pi` for the other CLIs.
 
 ```sh
 kov task attach --task DEMO-001 --host agy --session-ref agy-demo --json
@@ -126,7 +149,7 @@ Invoke the Kov skill in the new host and give it the task ID. It can read the ch
 | The gate never runs | Check `kov next` for approval or checkpoint requirements and `git status --short` for a dirty working tree. |
 | A task disappears after switching hosts | Open the original worktree and pass the same task ID. A fresh clone has its own workspace state. |
 
-These three guides use portable skills. The host's permission settings govern tool execution, and Kov evaluates task state and committed evidence through its CLI. See the [compatibility matrix](docs/host-compatibility-matrix.md) for bundled hook coverage.
+Quick setup installs portable skills. The host's permission settings govern tool execution, and Kov evaluates task state and committed evidence through its CLI. See the [compatibility matrix](docs/host-compatibility-matrix.md) for bundled hook coverage.
 
 ## Documentation
 

@@ -120,6 +120,7 @@ fn setup_installs_portable_skills_and_preserves_existing_files() {
         ("claude", ".claude/skills"),
         ("codex", ".agents/skills"),
         ("agy", ".gemini/config/skills"),
+        ("pi", ".pi/agent/skills"),
     ] {
         let first = setup(host);
         assert!(

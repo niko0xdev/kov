@@ -1,6 +1,6 @@
 # Kov host setup and usage
 
-The full installation and usage guide is now in the [repository README](../README.md#use-kov-with-codex-claude-code-or-antigravity).
+The full installation and usage guide is now in the [repository README](../README.md#use-kov-with-codex-claude-code-antigravity-or-pi).
 
 - [Quick setup](../README.md#quick-setup)
 - [Set up from one prompt](../README.md#set-up-from-one-prompt)

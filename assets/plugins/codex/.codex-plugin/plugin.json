@@ -1,6 +1,6 @@
 {
   "name": "kov",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Kov Task Contract & Deterministic Gatekeeper plugin for Codex CLI",
   "skills": [
     "skills/kov",

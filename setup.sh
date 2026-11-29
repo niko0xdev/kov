@@ -7,9 +7,9 @@ fail() {
 }
 
 case "${1:-}" in
-    claude|codex|agy) host="$1" ;;
-    -h|--help) printf 'Usage: bash setup.sh {claude|codex|agy}\n'; exit 0 ;;
-    *) fail 'Choose one host: claude, codex, or agy.' ;;
+    claude|codex|agy|pi) host="$1" ;;
+    -h|--help) printf 'Usage: bash setup.sh {claude|codex|agy|pi}\n'; exit 0 ;;
+    *) fail 'Choose one host: claude, codex, agy, or pi.' ;;
 esac
 [[ $# -eq 1 ]] || fail 'Pass only the host name.'
 
@@ -19,8 +19,10 @@ case "$(uname -s)/$(uname -m)" in
     *) fail 'Pre-built binaries are available for macOS ARM64 and Linux x86-64. See the README to build from source.' ;;
 esac
 
+command -v curl >/dev/null || fail 'Install curl to download Kov from GitHub Releases.'
+
 repo=github.com/niko0xdev/kov100x
-release=v0.4.0
+release=v0.4.1
 release_url="https://$repo/releases/download/$release"
 asset="kov-$platform"
 work_dir=$(mktemp -d)
@@ -32,16 +34,9 @@ cleanup() {
     fi
 }
 trap cleanup EXIT
-if ! {
-    command -v curl >/dev/null &&
-        curl -fsL --proto '=https' --proto-redir '=https' "$release_url/$asset" -o "$work_dir/$asset" &&
-        curl -fsL --proto '=https' --proto-redir '=https' "$release_url/$asset.sha256" -o "$work_dir/$asset.sha256"
-}; then
-    command -v gh >/dev/null || fail "Could not download $asset from $release. For a private repository, install GitHub CLI and sign in."
-    if ! GH_PROMPT_DISABLED=1 gh release download "$release" --repo "$repo" --dir "$work_dir" --clobber \
-        --pattern "$asset" --pattern "$asset.sha256"; then
-        fail "Could not download $asset from $release. Check the release assets and your repository access."
-    fi
+if ! curl -fsSL --proto '=https' --proto-redir '=https' "$release_url/$asset" -o "$work_dir/$asset" ||
+    ! curl -fsSL --proto '=https' --proto-redir '=https' "$release_url/$asset.sha256" -o "$work_dir/$asset.sha256"; then
+    fail "Could not download the public release files for $asset from $release."
 fi
 
 # Check the recorded checksum against the expected file before executing it.
