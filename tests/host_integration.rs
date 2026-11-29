@@ -102,3 +102,51 @@ fn exported_schemas_match_live_schemars_output_without_drift() {
         );
     }
 }
+
+#[test]
+fn setup_installs_portable_skills_and_preserves_existing_files() {
+    let home = TempDir::new().unwrap();
+    let workspace = TempDir::new().unwrap();
+    let setup = |host| {
+        Command::new(kov_bin())
+            .current_dir(workspace.path())
+            .env("HOME", home.path())
+            .args(["setup", host, "--json"])
+            .output()
+            .unwrap()
+    };
+
+    for (host, root) in [
+        ("claude", ".claude/skills"),
+        ("codex", ".agents/skills"),
+        ("agy", ".gemini/config/skills"),
+    ] {
+        let first = setup(host);
+        assert!(
+            first.status.success(),
+            "{}",
+            String::from_utf8_lossy(&first.stdout)
+        );
+        let dest = home.path().join(root);
+        for skill in ["kov", "kov-plan", "kov-run", "kov-status"] {
+            assert!(dest.join(skill).join("SKILL.md").is_file());
+        }
+        assert!(dest.join("kov-plan/shared/references/phase-artifacts.md").is_file());
+        assert!(dest.join("kov-run/shared/references/repair-and-judge.md").is_file());
+        let repeat = setup(host);
+        assert!(repeat.status.success());
+        let report: Value = serde_json::from_slice(&repeat.stdout).unwrap();
+        assert_eq!(report["data"]["files_installed"], 0);
+
+        let edited = dest.join("kov/SKILL.md");
+        let missing = dest.join("kov-status/SKILL.md");
+        fs::write(&edited, "Local instructions").unwrap();
+        fs::remove_file(&missing).unwrap();
+        let conflict = setup(host);
+        assert!(!conflict.status.success());
+        let report: Value = serde_json::from_slice(&conflict.stdout).unwrap();
+        assert_eq!(report["reason_code"], "SKILL_FILE_CONFLICT");
+        assert_eq!(fs::read_to_string(edited).unwrap(), "Local instructions");
+        assert!(!missing.exists(), "a known conflict must be reported before any write");
+    }
+}

@@ -1,15 +1,100 @@
 use crate::error::{KovError, KovResult};
 use crate::store::artifacts::atomic_write_bytes;
 use crate::types::Digest;
+use clap::ValueEnum;
 use include_dir::{Dir, include_dir};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub static EMBEDDED_ASSETS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/assets");
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+pub enum SetupHost {
+    Claude,
+    Codex,
+    #[value(alias = "antigravity")]
+    Agy,
+}
+
+impl SetupHost {
+    pub fn skill_root(self, home_dir: &Path) -> PathBuf {
+        home_dir.join(match self {
+            Self::Claude => ".claude/skills",
+            Self::Codex => ".agents/skills",
+            Self::Agy => ".gemini/config/skills",
+        })
+    }
+}
+
+pub fn setup_skills(destination: &Path) -> KovResult<usize> {
+    let mut files = BTreeMap::new();
+    for skill in ["kov", "kov-plan", "kov-run", "kov-status"] {
+        collect_embedded_subtree(
+            &format!("skills/{skill}"),
+            &destination.join(skill),
+            &mut files,
+        )?;
+    }
+    for skill in ["kov-plan", "kov-run"] {
+        collect_embedded_subtree(
+            "skills/shared",
+            &destination.join(skill).join("shared"),
+            &mut files,
+        )?;
+    }
+
+    let mut pending = Vec::new();
+    for (path, bytes) in &files {
+        if !skill_file_matches(path, bytes)? {
+            pending.push((path, bytes));
+        }
+    }
+
+    let mut installed = 0;
+    for (path, bytes) in pending {
+        let parent = path
+            .parent()
+            .expect("embedded skill files have a parent directory");
+        fs::create_dir_all(parent)?;
+        let mut temp = tempfile::NamedTempFile::new_in(parent)?;
+        temp.write_all(bytes)?;
+        temp.as_file().sync_all()?;
+        match temp.persist_noclobber(path) {
+            Ok(_) => installed += 1,
+            Err(err) if err.error.kind() == ErrorKind::AlreadyExists => {
+                if !skill_file_matches(path, bytes)? {
+                    return Err(err.error.into());
+                }
+            }
+            Err(err) => return Err(err.error.into()),
+        }
+    }
+    Ok(installed)
+}
+
+fn skill_file_matches(path: &Path, expected: &[u8]) -> KovResult<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(meta)
+            if meta.is_file() && meta.len() == expected.len() as u64 && fs::read(path)? == expected =>
+        {
+            Ok(true)
+        }
+        Ok(_) => Err(KovError::revision_conflict(
+            "SKILL_FILE_CONFLICT",
+            format!(
+                "Kov found a different file at {}. Back it up and move it before running setup again.",
+                path.display()
+            ),
+        )),
+        Err(err) if err.kind() == ErrorKind::NotFound => Ok(false),
+        Err(err) => Err(err.into()),
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]

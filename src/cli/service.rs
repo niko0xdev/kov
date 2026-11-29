@@ -24,7 +24,7 @@ use crate::gate::result_adapter::classify_gate_output;
 use crate::gate::runner::GateRunner;
 use crate::gate::scope::ScopeGuard;
 use crate::hook::{HookDecision, HookEventKind, evaluate_hook, read_bounded_stdin};
-use crate::install::{install_host, run_doctor, uninstall_host};
+use crate::install::{install_host, run_doctor, setup_skills, uninstall_host};
 use crate::judge::{JudgeValidator, JudgeVerdict};
 use crate::scm::delivery::{GitHubCliScmAdapter, ObservedScmStatus, ScmPort};
 use crate::scm::git::GitInspector;
@@ -76,6 +76,19 @@ impl CommandService {
 
         match &cli.command {
             Commands::Hook(h) => Self::exec_hook(&workspace, h),
+            Commands::Setup { host } => {
+                let destination = host.skill_root(&resolve_home_dir()?);
+                let installed = setup_skills(&destination)?;
+                let env = base_envelope("setup", &request_id, None, "OK", "SKILLS_READY", None)
+                    .with_data(json!({ "destination": destination, "files_installed": installed }));
+                Ok(wrap_ok(
+                    env,
+                    format!(
+                        "Kov skills are ready in {}. Start a new agent session to use them.",
+                        destination.display()
+                    ),
+                ))
+            }
             Commands::Install(args) => Self::exec_install(&workspace, args, &request_id),
             Commands::Uninstall(args) => Self::exec_uninstall(&workspace, args, &request_id),
             Commands::Doctor => Self::exec_doctor(&workspace, &request_id),
@@ -545,6 +558,7 @@ impl CommandService {
                 wrap_ok(env, format!("Task {task_id} resumed ({})", updated.state.as_str()))
             }
             Commands::Hook(_)
+            | Commands::Setup { .. }
             | Commands::Install(_)
             | Commands::Uninstall(_)
             | Commands::Doctor
