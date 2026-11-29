@@ -19,6 +19,7 @@ pub enum SetupHost {
     Codex,
     #[value(alias = "antigravity")]
     Agy,
+    Pi,
 }
 
 impl SetupHost {
@@ -27,6 +28,7 @@ impl SetupHost {
             Self::Claude => ".claude/skills",
             Self::Codex => ".agents/skills",
             Self::Agy => ".gemini/config/skills",
+            Self::Pi => ".pi/agent/skills",
         })
     }
 }
