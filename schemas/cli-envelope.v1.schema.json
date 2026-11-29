@@ -1,0 +1,377 @@
+{
+  "$defs": {
+    "ActionDetails": {
+      "properties": {
+        "blocker_reason": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "finding_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "obligation_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "required_inputs": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "CheckResult": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INCONCLUSIVE",
+        "BLOCKED",
+        "NOT_RUN"
+      ],
+      "type": "string"
+    },
+    "FindingSummary": {
+      "properties": {
+        "artifact_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "type": "string"
+        },
+        "check_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "obligation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "check_id",
+        "obligation_ids",
+        "category",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "GateOutcomeSummary": {
+      "properties": {
+        "artifact_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "error_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exit_code": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "negative_control": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/CheckResult"
+        }
+      },
+      "required": [
+        "id",
+        "result",
+        "duration_ms"
+      ],
+      "type": "object"
+    },
+    "NextAction": {
+      "description": "Closed enum of valid agent/host next actions (§8.4).",
+      "enum": [
+        "INTAKE",
+        "ANALYZE",
+        "RESEARCH",
+        "PLAN",
+        "CRITIQUE",
+        "HUMAN_FEEDBACK",
+        "WAIT_APPROVAL",
+        "BUILD",
+        "RUN_GATE",
+        "FIX_AND_RETRY",
+        "RUN_JUDGE",
+        "RUN_FINISH",
+        "REQUEST_PR",
+        "REQUEST_CI",
+        "WAIT_CI",
+        "REQUEST_MERGE",
+        "WAIT_MERGE",
+        "AMEND",
+        "ESCALATE_AND_STOP",
+        "SUSPENDED",
+        "DONE"
+      ],
+      "type": "string"
+    },
+    "ScopeCheckReport": {
+      "properties": {
+        "diff_lines": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "files_changed": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "inconclusive": {
+          "type": "boolean"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "violations": {
+          "items": {
+            "$ref": "#/$defs/ScopeViolation"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "passed",
+        "files_changed",
+        "diff_lines",
+        "inconclusive",
+        "violations"
+      ],
+      "type": "object"
+    },
+    "ScopeViolation": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "code",
+        "detail"
+      ],
+      "type": "object"
+    },
+    "TaskState": {
+      "description": "Complete task lifecycle states (§7.1).",
+      "enum": [
+        "DRAFT",
+        "ANALYZING",
+        "RESEARCHING",
+        "PLANNING",
+        "CRITIQUING",
+        "HUMAN_REVIEW",
+        "DRAFT_VALID",
+        "SIGNED",
+        "BUILDING",
+        "VERIFYING",
+        "GATE_FAILED",
+        "GATE_PASSED",
+        "JUDGED",
+        "LOCAL_READY",
+        "LOCAL_DONE",
+        "CI_REQUIRED",
+        "PR_READY",
+        "MERGE_QUEUED",
+        "MERGED",
+        "CIRCUIT_BREAKER",
+        "BLOCKED",
+        "SUSPENDED",
+        "AMENDMENT_REQUIRED",
+        "CANCELLED"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Stable versioned JSON CLI envelope (§8.3).",
+  "properties": {
+    "action_details": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ActionDetails"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "candidate_sha": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "command": {
+      "type": "string"
+    },
+    "contract_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "data": true,
+    "delivery_outcome": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/FindingSummary"
+      },
+      "type": "array"
+    },
+    "gates": {
+      "items": {
+        "$ref": "#/$defs/GateOutcomeSummary"
+      },
+      "type": "array"
+    },
+    "iteration": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "local_ready": {
+      "type": "boolean"
+    },
+    "max_iterations": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "merge_allowed": {
+      "type": "boolean"
+    },
+    "next_action": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NextAction"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observed_scm_status": true,
+    "protocol_version": {
+      "type": "string"
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "revision": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "scope_check": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScopeCheckReport"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TaskState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "protocol_version",
+    "command",
+    "request_id",
+    "status",
+    "reason_code",
+    "local_ready",
+    "merge_allowed"
+  ],
+  "title": "CliEnvelope",
+  "type": "object"
+}

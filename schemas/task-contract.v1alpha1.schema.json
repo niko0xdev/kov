@@ -1,0 +1,626 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/CheckId"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/ObligationId"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "checks"
+      ],
+      "type": "object"
+    },
+    "CheckId": {
+      "description": "Unique hard or soft gate check identifier.",
+      "type": "string"
+    },
+    "ContractMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskTier"
+        },
+        "task_id": {
+          "$ref": "#/$defs/TaskId"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "revision",
+        "title",
+        "risk"
+      ],
+      "type": "object"
+    },
+    "DeliveryAction": {
+      "enum": [
+        "local_only",
+        "create_ready_pr",
+        "auto_merge"
+      ],
+      "type": "string"
+    },
+    "DeliverySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/DeliveryAction"
+        },
+        "require_evidence": {
+          "default": true,
+          "type": "boolean"
+        },
+        "require_trusted_ci": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "Digest": {
+      "description": "SHA-256 content digest (`sha256:<64 hex>`).",
+      "type": "string"
+    },
+    "GitOid": {
+      "description": "Full immutable Git object ID (40 SHA-1 or 64 SHA-256 hex chars).",
+      "type": "string"
+    },
+    "HardGateSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_env_keys": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "argv": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cwd": {
+          "$ref": "#/$defs/RepoRelativePath"
+        },
+        "expect_exit_code": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "id": {
+          "$ref": "#/$defs/CheckId"
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "max_output_bytes": {
+          "default": null,
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min_tests_executed": {
+          "default": null,
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "negative_control": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NegativeControl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "required_tests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "result_adapter": {
+          "$ref": "#/$defs/ResultAdapter"
+        },
+        "runner": {
+          "$ref": "#/$defs/RunnerKind"
+        },
+        "test_bundle_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "test_bundle_path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RepoRelativePath"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "timeout_sec": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "mandatory",
+        "runner",
+        "argv",
+        "cwd",
+        "timeout_sec",
+        "expect_exit_code",
+        "result_adapter"
+      ],
+      "type": "object"
+    },
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_infrastructure_retries": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_iterations": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_wall_time_minutes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stagnation_threshold": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_iterations",
+        "max_wall_time_minutes",
+        "stagnation_threshold",
+        "max_infrastructure_retries"
+      ],
+      "type": "object"
+    },
+    "NegativeControl": {
+      "additionalProperties": false,
+      "properties": {
+        "assertion_id": {
+          "type": "string"
+        },
+        "expected_failure": {
+          "type": "string"
+        },
+        "expected_test": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/NegativeControlKind"
+        },
+        "mutation_patch_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mutation_patch_path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RepoRelativePath"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind",
+        "expected_test",
+        "expected_failure",
+        "assertion_id"
+      ],
+      "type": "object"
+    },
+    "NegativeControlKind": {
+      "enum": [
+        "baseline_red",
+        "mutation"
+      ],
+      "type": "string"
+    },
+    "ObligationId": {
+      "description": "Stable requirement, acceptance, invariant, or constraint ID.",
+      "type": "string"
+    },
+    "ObligationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/CheckId"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/ObligationId"
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "mandatory",
+        "checks"
+      ],
+      "type": "object"
+    },
+    "PhaseManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "$ref": "#/$defs/Digest"
+        },
+        "critique": {
+          "$ref": "#/$defs/Digest"
+        },
+        "feedback": {
+          "$ref": "#/$defs/Digest"
+        },
+        "plan": {
+          "$ref": "#/$defs/Digest"
+        },
+        "research": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "analysis",
+        "research",
+        "plan",
+        "critique",
+        "feedback"
+      ],
+      "type": "object"
+    },
+    "RepoId": {
+      "description": "Canonical repository identifier (e.g., org/repo).",
+      "type": "string"
+    },
+    "RepoRelativePath": {
+      "description": "Normalized repository-relative path without traversal, NUL, or absolute prefix.",
+      "type": "string"
+    },
+    "RepositoryBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "base_commit": {
+          "$ref": "#/$defs/GitOid"
+        },
+        "id": {
+          "$ref": "#/$defs/RepoId"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "target_branch": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "base_commit",
+        "target_branch",
+        "policy_digest"
+      ],
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptance": {
+          "items": {
+            "$ref": "#/$defs/AcceptanceCriterion"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/ObligationId"
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "mandatory",
+        "acceptance"
+      ],
+      "type": "object"
+    },
+    "ResultAdapter": {
+      "enum": [
+        "exit_status",
+        "go_test_json",
+        "cargo_test",
+        "json_report"
+      ],
+      "type": "string"
+    },
+    "RiskTier": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "type": "string"
+    },
+    "RubricItem": {
+      "additionalProperties": false,
+      "properties": {
+        "criteria": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/CheckId"
+        },
+        "mandatory": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "mandatory",
+        "criteria"
+      ],
+      "type": "object"
+    },
+    "RunnerKind": {
+      "enum": [
+        "exec"
+      ],
+      "type": "string"
+    },
+    "ScopeSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_binary_changes": {
+          "default": false,
+          "type": "boolean"
+        },
+        "allow_new_dependencies": {
+          "default": false,
+          "type": "boolean"
+        },
+        "allow_renames": {
+          "default": true,
+          "type": "boolean"
+        },
+        "allow_submodules": {
+          "default": false,
+          "type": "boolean"
+        },
+        "allow_symlinks": {
+          "default": false,
+          "type": "boolean"
+        },
+        "allowed_dependency_additions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "allowed_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "forbidden_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_binary_bytes": {
+          "default": null,
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_diff_lines": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_files_changed": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "read_only_task": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "max_files_changed",
+        "max_diff_lines"
+      ],
+      "type": "object"
+    },
+    "SoftGateSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "independent": {
+          "default": false,
+          "type": "boolean"
+        },
+        "required": {
+          "default": false,
+          "type": "boolean"
+        },
+        "rubric": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RubricItem"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "TaskId": {
+      "description": "Validated Kov task identifier.",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "type": "string"
+    },
+    "constraints": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ObligationSpec"
+      },
+      "type": "array"
+    },
+    "hard_gates": {
+      "items": {
+        "$ref": "#/$defs/HardGateSpec"
+      },
+      "type": "array"
+    },
+    "intent": {
+      "type": "string"
+    },
+    "invariants": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ObligationSpec"
+      },
+      "type": "array"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ContractMetadata"
+    },
+    "on_pass": {
+      "$ref": "#/$defs/DeliverySpec"
+    },
+    "phase_manifest": {
+      "$ref": "#/$defs/PhaseManifest"
+    },
+    "repository": {
+      "$ref": "#/$defs/RepositoryBinding"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "type": "array"
+    },
+    "scope": {
+      "$ref": "#/$defs/ScopeSpec"
+    },
+    "soft_gates": {
+      "$ref": "#/$defs/SoftGateSpec",
+      "default": {
+        "independent": false,
+        "required": false,
+        "rubric": []
+      }
+    }
+  },
+  "required": [
+    "api_version",
+    "metadata",
+    "repository",
+    "intent",
+    "requirements",
+    "scope",
+    "hard_gates",
+    "limits",
+    "on_pass",
+    "phase_manifest"
+  ],
+  "title": "TaskContract",
+  "type": "object"
+}

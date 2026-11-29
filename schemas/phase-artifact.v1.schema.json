@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "ActorId": {
+      "description": "Authenticated or host actor identifier.",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_count": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "media_type",
+        "byte_count",
+        "role"
+      ],
+      "type": "object"
+    },
+    "Digest": {
+      "description": "SHA-256 content digest (`sha256:<64 hex>`).",
+      "type": "string"
+    },
+    "PhaseKind": {
+      "description": "Phase names used across `step begin/submit` and artifact envelopes.",
+      "enum": [
+        "intake",
+        "analyze",
+        "research",
+        "plan",
+        "critique",
+        "feedback",
+        "build",
+        "repair"
+      ],
+      "type": "string"
+    },
+    "TaskId": {
+      "description": "Validated Kov task identifier.",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actor": {
+      "$ref": "#/$defs/ActorId"
+    },
+    "artifact_refs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "type": "array"
+    },
+    "contract_revision": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "payload": true,
+    "phase": {
+      "$ref": "#/$defs/PhaseKind"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "contract_revision",
+    "phase",
+    "actor",
+    "created_at",
+    "payload"
+  ],
+  "title": "PhaseArtifactEnvelope",
+  "type": "object"
+}

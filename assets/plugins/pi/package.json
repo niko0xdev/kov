@@ -1,0 +1,10 @@
+{
+  "name": "@kov/pi-extension",
+  "version": "0.4.0",
+  "description": "Kov Task Contract & Deterministic Gatekeeper package for Pi coding agent",
+  "keywords": ["pi-package", "kov", "contracts"],
+  "pi": {
+    "extensions": ["./extensions/kov.ts"],
+    "skills": ["./skills"]
+  }
+}

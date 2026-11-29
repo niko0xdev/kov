@@ -1,0 +1,15 @@
+{
+  "name": "kov",
+  "version": "0.4.0",
+  "description": "Kov Task Contract & Deterministic Gatekeeper plugin for Claude Code CLI",
+  "author": {
+    "name": "Kov Engineering"
+  },
+  "skills": [
+    "skills/kov",
+    "skills/kov-plan",
+    "skills/kov-run",
+    "skills/kov-status"
+  ],
+  "hooks": "./hooks/hooks.json"
+}

@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "HookEventKind": {
+      "enum": [
+        "pre-edit",
+        "on-stop"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cancellation_reason": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_kind": {
+      "$ref": "#/$defs/HookEventKind"
+    },
+    "hook_schema_version": {
+      "type": "string"
+    },
+    "host": {
+      "type": "string"
+    },
+    "host_version": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "paths": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "stop_hook_active": {
+      "default": false,
+      "type": "boolean"
+    },
+    "task_id": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tool_kind": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workspace": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "hook_schema_version",
+    "host",
+    "workspace",
+    "event_kind"
+  ],
+  "title": "HookRequest",
+  "type": "object"
+}

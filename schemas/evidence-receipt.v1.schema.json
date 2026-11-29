@@ -1,0 +1,182 @@
+{
+  "$defs": {
+    "CheckId": {
+      "description": "Unique hard or soft gate check identifier.",
+      "type": "string"
+    },
+    "CheckResult": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INCONCLUSIVE",
+        "BLOCKED",
+        "NOT_RUN"
+      ],
+      "type": "string"
+    },
+    "Digest": {
+      "description": "SHA-256 content digest (`sha256:<64 hex>`).",
+      "type": "string"
+    },
+    "GitOid": {
+      "description": "Full immutable Git object ID (40 SHA-1 or 64 SHA-256 hex chars).",
+      "type": "string"
+    },
+    "ObligationId": {
+      "description": "Stable requirement, acceptance, invariant, or constraint ID.",
+      "type": "string"
+    },
+    "ReceiptArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "media_type",
+        "role"
+      ],
+      "type": "object"
+    },
+    "RepoId": {
+      "description": "Canonical repository identifier (e.g., org/repo).",
+      "type": "string"
+    },
+    "TaskId": {
+      "description": "Validated Kov task identifier.",
+      "type": "string"
+    },
+    "TrustLevel": {
+      "enum": [
+        "LocalObserved",
+        "TrustedAttested"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Candidate-bound evidence receipt (§14.3).",
+  "properties": {
+    "artifacts": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReceiptArtifact"
+      },
+      "type": "array"
+    },
+    "base_commit": {
+      "$ref": "#/$defs/GitOid"
+    },
+    "candidate_commit": {
+      "$ref": "#/$defs/GitOid"
+    },
+    "candidate_tree": {
+      "$ref": "#/$defs/GitOid"
+    },
+    "check_id": {
+      "$ref": "#/$defs/CheckId"
+    },
+    "ci_run_ref": {
+      "type": "string"
+    },
+    "contract_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "contract_revision": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "environment_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "issuer_id": {
+      "type": "string"
+    },
+    "negative_control_receipt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Digest"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "obligation_ids": {
+      "items": {
+        "$ref": "#/$defs/ObligationId"
+      },
+      "type": "array"
+    },
+    "policy_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "receipt_id": {
+      "type": "string"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepoId"
+    },
+    "result": {
+      "$ref": "#/$defs/CheckResult"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "signature_or_authority_ref": {
+      "type": "string"
+    },
+    "suite_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "trust_level": {
+      "$ref": "#/$defs/TrustLevel"
+    },
+    "verifier_digest": {
+      "$ref": "#/$defs/Digest"
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "task_id",
+    "contract_revision",
+    "contract_digest",
+    "policy_digest",
+    "repository_id",
+    "base_commit",
+    "candidate_commit",
+    "candidate_tree",
+    "check_id",
+    "obligation_ids",
+    "verifier_digest",
+    "suite_digest",
+    "environment_digest",
+    "result",
+    "trust_level",
+    "issuer_id",
+    "ci_run_ref",
+    "issued_at",
+    "signature_or_authority_ref"
+  ],
+  "title": "EvidenceReceipt",
+  "type": "object"
+}

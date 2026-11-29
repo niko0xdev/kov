@@ -1,0 +1,27 @@
+schema_version: "1.0"
+repository_id: example/payments
+protected_paths:
+  - ".kov/**"
+  - ".github/**"
+  - "policies/**"
+  - "integrations/**"
+  - "tests/protected/**"
+max_iterations_cap: 8
+max_wall_time_minutes_cap: 90
+max_files_changed_cap: 15
+max_diff_lines_cap: 600
+permitted_delivery_actions:
+  - create_ready_pr
+  - auto_merge
+required_protected_checks:
+  - compile_and_lint
+  - idempotency_invariant
+require_independent_reviewer_for_trusted: true
+allow_strict_raw_yaml_lock: true
+require_branch_protection_verified: true
+require_merge_queue_for_auto_merge: true
+approver_public_keys: {}
+reviewer_public_keys: {}
+ci_issuer_public_keys: {}
+revoked_approval_ids: []
+revoked_key_ids: []

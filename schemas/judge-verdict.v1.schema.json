@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "CheckId": {
+      "description": "Unique hard or soft gate check identifier.",
+      "type": "string"
+    },
+    "Digest": {
+      "description": "SHA-256 content digest (`sha256:<64 hex>`).",
+      "type": "string"
+    },
+    "GitOid": {
+      "description": "Full immutable Git object ID (40 SHA-1 or 64 SHA-256 hex chars).",
+      "type": "string"
+    },
+    "JudgeFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "rubric_id": {
+          "$ref": "#/$defs/CheckId"
+        },
+        "severity": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "rubric_id",
+        "severity",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "ReviewerIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "authority_ref": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host": {
+          "type": "string"
+        },
+        "identity": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "session_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity",
+        "host",
+        "model",
+        "session_ref"
+      ],
+      "type": "object"
+    },
+    "RubricResultItem": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/CheckId"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/RubricVerdictStatus"
+        },
+        "source_refs": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "result",
+        "rationale"
+      ],
+      "type": "object"
+    },
+    "RubricVerdictStatus": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INCONCLUSIVE"
+      ],
+      "type": "string"
+    },
+    "TaskId": {
+      "description": "Validated Kov task identifier.",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Independent judge verdict schema (§14.2).",
+  "properties": {
+    "candidate_commit": {
+      "$ref": "#/$defs/GitOid"
+    },
+    "candidate_tree": {
+      "$ref": "#/$defs/GitOid"
+    },
+    "contract_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/JudgeFinding"
+      },
+      "type": "array"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "policy_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "reviewer": {
+      "$ref": "#/$defs/ReviewerIdentity"
+    },
+    "rubric_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "rubric_results": {
+      "items": {
+        "$ref": "#/$defs/RubricResultItem"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "contract_digest",
+    "policy_digest",
+    "candidate_commit",
+    "candidate_tree",
+    "rubric_digest",
+    "reviewer",
+    "rubric_results",
+    "issued_at"
+  ],
+  "title": "JudgeVerdict",
+  "type": "object"
+}

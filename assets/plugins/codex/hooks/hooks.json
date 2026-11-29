@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/kov-hook-codex.sh pre-edit",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/kov-hook-codex.sh on-stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

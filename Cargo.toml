@@ -1,0 +1,48 @@
+[package]
+name = "kov"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.98"
+license = "Apache-2.0"
+description = "Kov — Task Contract & Deterministic Gatekeeper"
+
+[lib]
+name = "kov"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kov"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+ed25519-dalek = { version = "2.2", features = ["pkcs8", "rand_core", "pem"] }
+globset = "0.4"
+hex = "0.4"
+include_dir = "0.7"
+process-wrap = { version = "11", features = ["std"] }
+rusqlite = { version = "0.43", default-features = false, features = ["libsqlite3-sys", "bundled"] }
+saphyr-parser = "0.4"
+schemars = { version = "1.2", features = ["chrono04"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_jcs = "0.4"
+serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3.15"
+thiserror = "2.0"
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1.11", features = ["v4"] }
+
+[dev-dependencies]
+proptest = "1.6"
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

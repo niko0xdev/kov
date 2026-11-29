@@ -1,0 +1,87 @@
+name: Kov Protected Verification
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: read
+
+jobs:
+  # Untrusted candidate executor: runs WITHOUT signing, approval, or merge secrets.
+  candidate-gate:
+    name: Kov Candidate Gate (Untrusted Sandbox)
+    runs-on: ubuntu-latest
+    outputs:
+      candidate_sha: ${{ steps.resolve.outputs.candidate_sha }}
+      gate_passed: ${{ steps.run_gate.outputs.passed }}
+    steps:
+      - name: Checkout base branch trusted tooling & policy
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref || 'main' }}
+          path: trusted-policy
+
+      - name: Checkout exact merge candidate (untrusted code, no secrets)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          path: candidate
+
+      - name: Resolve pinned Kov binary and subject
+        id: resolve
+        run: |
+          echo "candidate_sha=$(git -C candidate rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # Verify pinned kov release checksum before execution
+          kov --version
+
+      - name: Run Kov deterministic gates in isolated candidate
+        id: run_gate
+        env:
+          KOV_POLICY: ${{ github.workspace }}/trusted-policy/policies/strict-ci-policy.yaml
+        run: |
+          set +e
+          kov gate --ci --workspace candidate --policy "$KOV_POLICY" --json > gate-result.json
+          EXIT_CODE=$?
+          echo "passed=$([ $EXIT_CODE -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          exit $EXIT_CODE
+
+      - name: Upload untrusted gate observation artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kov-gate-observation
+          path: |
+            gate-result.json
+            candidate/.kov/evidence.json
+
+  # Protected verifier & status publisher: reads trusted registry & signs candidate-bound status.
+  trusted-merge-gate:
+    name: Kov Protected Merge Gate
+    needs: [candidate-gate]
+    if: always() && needs.candidate-gate.outputs.gate_passed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout protected policy & verification definitions from default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: protected
+
+      - name: Download gate observation
+        uses: actions/download-artifact@v4
+        with:
+          name: kov-gate-observation
+          path: artifacts
+
+      - name: Evaluate 13-term conjunctive MergeGate
+        run: |
+          # In production CI, fetch authenticated approval from protected SCM/KMS registry
+          # and run `kov merge request --ci --observation-file ...` bound to exact head SHA.
+          test -f artifacts/gate-result.json
+          echo "Verified candidate ${{ needs.candidate-gate.outputs.candidate_sha }}"

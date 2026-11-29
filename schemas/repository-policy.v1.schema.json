@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "CheckId": {
+      "description": "Unique hard or soft gate check identifier.",
+      "type": "string"
+    },
+    "DeliveryAction": {
+      "enum": [
+        "local_only",
+        "create_ready_pr",
+        "auto_merge"
+      ],
+      "type": "string"
+    },
+    "RepoId": {
+      "description": "Canonical repository identifier (e.g., org/repo).",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Protected organizational repository policy (§6.3).",
+  "properties": {
+    "allow_strict_raw_yaml_lock": {
+      "default": false,
+      "type": "boolean"
+    },
+    "approver_public_keys": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "type": "object"
+    },
+    "ci_issuer_public_keys": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "type": "object"
+    },
+    "max_diff_lines_cap": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max_files_changed_cap": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max_iterations_cap": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max_wall_time_minutes_cap": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "permitted_delivery_actions": {
+      "items": {
+        "$ref": "#/$defs/DeliveryAction"
+      },
+      "type": "array"
+    },
+    "protected_paths": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepoId"
+    },
+    "require_branch_protection_verified": {
+      "default": false,
+      "type": "boolean"
+    },
+    "require_independent_reviewer_for_trusted": {
+      "default": false,
+      "type": "boolean"
+    },
+    "require_merge_queue_for_auto_merge": {
+      "default": false,
+      "type": "boolean"
+    },
+    "required_protected_checks": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CheckId"
+      },
+      "type": "array"
+    },
+    "reviewer_public_keys": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "type": "object"
+    },
+    "revoked_approval_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "revoked_key_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "repository_id",
+    "protected_paths",
+    "max_iterations_cap",
+    "max_wall_time_minutes_cap",
+    "max_files_changed_cap",
+    "max_diff_lines_cap",
+    "permitted_delivery_actions"
+  ],
+  "title": "RepositoryPolicy",
+  "type": "object"
+}

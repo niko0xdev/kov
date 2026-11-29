@@ -1,0 +1,108 @@
+{
+  "$defs": {
+    "ActorId": {
+      "description": "Authenticated or host actor identifier.",
+      "type": "string"
+    },
+    "ApprovalAction": {
+      "enum": [
+        "execute",
+        "create_ready_pr",
+        "auto_merge"
+      ],
+      "type": "string"
+    },
+    "Digest": {
+      "description": "SHA-256 content digest (`sha256:<64 hex>`).",
+      "type": "string"
+    },
+    "GitOid": {
+      "description": "Full immutable Git object ID (40 SHA-1 or 64 SHA-256 hex chars).",
+      "type": "string"
+    },
+    "RepoId": {
+      "description": "Canonical repository identifier (e.g., org/repo).",
+      "type": "string"
+    },
+    "TaskId": {
+      "description": "Validated Kov task identifier.",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Authenticated or local human approval record (§6.2).",
+  "properties": {
+    "approval_id": {
+      "type": "string"
+    },
+    "approver_id": {
+      "$ref": "#/$defs/ActorId"
+    },
+    "authority_id": {
+      "type": "string"
+    },
+    "authorized_actions": {
+      "items": {
+        "$ref": "#/$defs/ApprovalAction"
+      },
+      "type": "array"
+    },
+    "base_commit": {
+      "$ref": "#/$defs/GitOid"
+    },
+    "contract_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "contract_revision": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "policy_digest": {
+      "$ref": "#/$defs/Digest"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepoId"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "signature_or_authority_ref": {
+      "type": "string"
+    },
+    "target_branch": {
+      "type": "string"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    }
+  },
+  "required": [
+    "schema_version",
+    "approval_id",
+    "task_id",
+    "contract_revision",
+    "contract_digest",
+    "policy_digest",
+    "repository_id",
+    "target_branch",
+    "base_commit",
+    "approver_id",
+    "authority_id",
+    "authorized_actions",
+    "issued_at",
+    "expires_at",
+    "signature_or_authority_ref"
+  ],
+  "title": "ApprovalRecord",
+  "type": "object"
+}
