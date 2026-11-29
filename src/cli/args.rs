@@ -1,4 +1,4 @@
-use crate::install::{HostTarget, InstallScope};
+use crate::install::{HostTarget, InstallScope, SetupHost};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
@@ -91,6 +91,10 @@ pub enum Commands {
     Resume(ResumeArgs),
     /// Fast-path host lifecycle hooks
     Hook(HookCmd),
+    /// Set up Kov skills for a coding agent
+    Setup {
+        host: SetupHost,
+    },
     /// Install embedded Kov skills and host plugins
     Install(InstallArgs),
     /// Remove Kov-owned host skills and plugins

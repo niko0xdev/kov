@@ -18,7 +18,7 @@ If your shell cannot find `kov`, ensure Cargo's binary directory is on `PATH` (u
 
 ### Optional host integration
 
-For installation, skill invocation, and a complete worked task with Codex CLI, Claude Code CLI, or Google Antigravity CLI, see the [host setup and usage guide](host-guides.md). For Pi and bundled integration paths, see the [host compatibility matrix](host-compatibility-matrix.md). You can also follow the CLI steps below manually.
+For installation, skill invocation, and a complete worked task with Codex CLI, Claude Code CLI, or Google Antigravity CLI, see the [host setup and usage guide](../README.md#use-kov-with-codex-claude-code-or-antigravity). For Pi and bundled integration paths, see the [host compatibility matrix](host-compatibility-matrix.md). You can also follow the CLI steps below manually.
 
 ## Start a task
 

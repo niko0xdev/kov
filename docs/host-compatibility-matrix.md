@@ -1,6 +1,6 @@
 # Kov host compatibility matrix
 
-For the setup and usage instructions for Codex CLI, Claude Code CLI, and Antigravity CLI, see the [host guide](host-guides.md). Its portable skill setup leaves hook registration to the host.
+For the setup and usage instructions for Codex CLI, Claude Code CLI, and Antigravity CLI, see the [host guide](../README.md#use-kov-with-codex-claude-code-or-antigravity). Run `kov setup codex`, `kov setup claude`, or `kov setup agy` to install the user skills. The host controls hook registration.
 
 Tested on macOS ARM64 (`aarch64-apple-darwin`) against real host CLIs via `kov doctor --json` and `tests/host_integration.rs`:
 
@@ -10,7 +10,7 @@ Tested on macOS ARM64 (`aarch64-apple-darwin`) against real host CLIs via `kov d
 | Codex CLI | `codex-cli 0.167.0` | `user` (`~/.codex/plugins/kov`) & `project` (`.codex/plugins/kov`) | `kov`, `kov-plan`, `kov-run`, `kov-status` | `PreToolUse` (`apply_patch\|write_file\|edit_file`), `Stop` | `scripts/kov-hook-codex.sh` executed in integration tests; skill-only fallback supported |
 | Pi Coding Agent | `1.5.0` | `user` (`~/.pi/agent/packages/kov`) & `project` (`.pi/packages/kov`) | `kov`, `kov-plan`, `kov-run`, `kov-status` | `tool_call`, `agent_end` | `extensions/kov.ts` TypeScript extension + `settings.json` non-destructive merge |
 
-The table covers the installer and wrapper integration tests. Test coverage for the Claude wrapper does not establish that Claude Code accepts the plugin manifest. On Claude Code `2.1.296`, the native plugin validator rejects the relative skill paths in Kov's bundled manifest. Use the direct skills setup from the host guide. Antigravity CLI (`agy`) uses portable skills and the same Kov commands. Kov currently ships installer targets for Claude, Codex, and Pi.
+The table covers the installer and wrapper integration tests. Test coverage for the Claude wrapper does not establish that Claude Code accepts the plugin manifest. On Claude Code `2.1.296`, the native plugin validator rejects the relative skill paths in Kov's bundled manifest. Use `kov setup claude` for portable skills. Antigravity CLI (`agy`) uses `kov setup agy` and the same Kov task commands. The bundled `kov install` integration targets Claude, Codex, and Pi.
 
 ## Platform containment notes
 
