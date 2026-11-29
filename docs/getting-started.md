@@ -18,15 +18,7 @@ If your shell cannot find `kov`, ensure Cargo's binary directory is on `PATH` (u
 
 ### Optional host integration
 
-The example installs into your user directory for Codex. Choose `--claude` for Claude Code or `--pi` for Pi. To install into a single project, run from its Git root with `--scope project` and account for the generated files before checkpointing.
-
-```sh
-kov install --codex --scope user --dry-run --json
-kov install --codex --scope user --json
-kov doctor --json
-```
-
-The installer writes the bundled skills and host files. Check the [host compatibility matrix](host-compatibility-matrix.md) for install locations and hooks. Confirm the host loads the installed skill and has `kov` on its `PATH`. You can also follow the CLI steps below manually.
+For installation, skill invocation, and a complete worked task with Codex CLI, Claude Code CLI, or Google Antigravity CLI, see the [host setup and usage guide](host-guides.md). For Pi and bundled integration paths, see the [host compatibility matrix](host-compatibility-matrix.md). You can also follow the CLI steps below manually.
 
 ## Start a task
 
