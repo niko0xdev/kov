@@ -14,7 +14,7 @@ Choose your coding agent to install Kov and its skills on macOS ARM64 or Linux x
 <summary>Claude Code</summary>
 
 ```sh
-(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- claude)
+curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- claude
 ```
 
 In a new Claude Code session, type `/kov`.
@@ -25,7 +25,7 @@ In a new Claude Code session, type `/kov`.
 <summary>Codex</summary>
 
 ```sh
-(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- codex)
+curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- codex
 ```
 
 In a new Codex session, select `$kov` or use `/skills`.
@@ -36,7 +36,7 @@ In a new Codex session, select `$kov` or use `/skills`.
 <summary>Antigravity CLI (AGY)</summary>
 
 ```sh
-(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- agy)
+curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- agy
 ```
 
 In a new Antigravity session, type `/kov`.
@@ -47,7 +47,7 @@ In a new Antigravity session, type `/kov`.
 <summary>Pi</summary>
 
 ```sh
-(set -o pipefail; curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- pi)
+curl -fsSL https://github.com/niko0xdev/kov100x/releases/latest/download/setup.sh | bash -s -- pi
 ```
 
 In a new Pi session, type `/skill:kov`. See the [Pi skills guide](https://docs.pi.dev/latest/skills).
