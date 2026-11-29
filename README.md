@@ -6,6 +6,8 @@ Use Kov directly from the terminal or with Claude Code, Codex CLI, Antigravity C
 
 ![An approved task contract and a Git candidate enter Kov, which checks the change and provides an evidence report and the next permitted action.](docs/images/kov-overview.svg)
 
+[I wanted a receipt for AI-written code](https://niko0xdev.github.io/kov/blog/) is the story behind Kov.
+
 ## Use Kov with Codex, Claude Code, Antigravity, or Pi
 
 ### Quick setup

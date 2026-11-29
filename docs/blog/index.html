@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I wanted a receipt for AI-written code</title>
+<meta name="description" content="Niko on building Kov, a Rust CLI that checks a coding agent’s Git commit against a task contract you approved.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="I wanted a receipt for AI-written code">
+<meta property="og:description" content="How Kov ties task approval and verification to a Git commit.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f7f7f5;
+  --ink: #1c2029;
+  --muted: #525c6c;
+  --line: #cbd0db;
+  --accent: #294caf;
+  --code-bg: #ebedf3;
+  --article-width: 640px;
+  --wide-width: 820px;
+  --gutter: clamp(18px, 5vw, 38px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #181a20;
+    --ink: #f3f4f7;
+    --muted: #b7bfce;
+    --line: #404553;
+    --accent: #a8bbff;
+    --code-bg: #202531;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body { margin: 0; color: var(--ink); }
+article {
+  width: min(calc(100% - 2 * var(--gutter)), var(--article-width));
+  margin: 0 auto;
+  padding: clamp(44px, 9vw, 108px) 0 88px;
+  font: 19px/1.68 Georgia, serif;
+}
+.article-head { border-bottom: 1px solid var(--line); margin-bottom: 35px; padding-bottom: 28px; }
+.meta {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px;
+  margin: 0 0 18px; color: var(--muted); font: 13px/1.45 system-ui, sans-serif;
+}
+.meta .author { font-weight: 660; color: var(--ink); }
+h1, h2 { font-family: "Iowan Old Style", Georgia, serif; line-height: 1.04; font-weight: 600; }
+h1 { font-size: clamp(42px, 8.6vw, 74px); letter-spacing: -.052em; margin: 0 0 18px; text-wrap: balance; }
+.keep-together { white-space: nowrap; }
+h2 { font-size: clamp(28px, 4vw, 39px); letter-spacing: -.034em; margin: 0 0 18px; }
+.deck { color: var(--muted); font: 19px/1.5 system-ui, sans-serif; max-width: 560px; margin: 0; text-wrap: pretty; }
+p { margin: 0 0 20px; }
+section { margin-top: 52px; }
+a { color: var(--accent); text-underline-offset: .16em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+code { font-family: ui-monospace, "SFMono-Regular", monospace; font-size: .79em; }
+p code { white-space: nowrap; }
+pre { margin: 24px 0; padding: 17px 20px; max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; background: var(--code-bg); color: var(--ink); font: 14px/1.7 ui-monospace, monospace; }
+pre code { font-size: inherit; }
+.example { border-left: 2px solid var(--accent); padding-left: 18px; margin: 25px 0; }
+.example p { margin: 0; }
+.example p + p { margin-top: 5px; }
+.example .field-name { font: 650 13px/1.4 system-ui, sans-serif; color: var(--accent); }
+.wide {
+  width: min(calc(100vw - 2 * var(--gutter)), var(--wide-width));
+  margin: 30px 0 33px 50%;
+  transform: translateX(-50%);
+}
+.diagram-frame { overflow-x: auto; border-radius: 14px; }
+.diagram-frame svg { display: block; width: 100%; min-width: 576px; height: auto; }
+figcaption { color: var(--muted); margin: 10px 1px 0; font: 14px/1.5 system-ui, sans-serif; }
+.references { font: 14px/1.5 system-ui, sans-serif; color: var(--muted); margin: -2px 0 24px; }
+@media (max-width: 500px) {
+  article { font-size: 17px; }
+  .deck { font-size: 17px; }
+  section { margin-top: 39px; }
+  .wide { margin-top: 23px; margin-bottom: 25px; }
+  pre { padding: 14px; }
+}
+@media print {
+  :root { color-scheme: light; --page: white; --ink: #111; --muted: #333; }
+  article { width: 100%; padding: 0; }
+  .wide { width: 100%; margin-left: 0; transform: none; break-inside: avoid; }
+  .diagram-frame svg { min-width: 0; }
+  pre { white-space: pre-wrap; }
+}
+</style>
+</head>
+<body>
+<main>
+<article>
+<header class="article-head">
+  <p class="meta"><span class="author">Niko</span><time datetime="2026-11-30">30 November 2026</time><a href="https://github.com/niko0xdev/kov">Kov on GitHub</a></p>
+  <h1>I wanted a receipt for <span class="keep-together">AI-written</span> code</h1>
+  <p class="deck">Kov is a small Rust CLI that checks a coding agent’s Git commit against a task contract you approved.</p>
+</header>
+
+<p>Imagine asking an agent to fix a payment webhook that occasionally charges someone twice. It changes the billing handler and tells you the tests passed. When you open the diff, there’s an edit to the authentication middleware too. Now you’re trying to remember whether that edit was part of the plan.</p>
+
+<p>I built Kov because I wanted that agreement written down before the agent opened an editor. I can review the scope and checks up front, then look up the commit and the result when the work comes back. The agent can still work in Claude Code, Codex, Antigravity, or Pi.</p>
+
+<figure class="wide">
+  <div class="diagram-frame" tabindex="0" role="group" aria-label="Scrollable diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" width="760" height="276" role="img" aria-labelledby="kov-roles-title kov-roles-desc">
+  <title id="kov-roles-title">Who does what</title>
+  <desc id="kov-roles-desc">A human-approved agreement and a commit from the coding agent enter Kov, which checks the candidate and records the results.</desc>
+  <defs>
+    <style>svg {
+  --paper: #fafafa;
+  --card: #ffffff;
+  --ink: #1f1e21;
+  --muted: #525252;
+  --rule: #d4d4d4;
+  --accent: #3358d4;
+  --accent-tint: #edf1ff;
+  font-family: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  svg {
+    --paper: #1f1e21;
+    --card: #2a292d;
+    --ink: #fafafa;
+    --muted: #bdbdbd;
+    --rule: #48474d;
+    --accent: #8da4ef;
+    --accent-tint: #292f48;
+  }
+}
+.field { fill: var(--paper); stroke: var(--rule); }
+.node { fill: var(--card); stroke: var(--rule); }
+.focus { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.7; }
+.link { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.arrowhead { fill: var(--muted); }
+.diagram-heading { fill: var(--ink); font-size: 25px; font-weight: 680; }
+.lane-label { fill: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: 1.4px; }
+.node-name { fill: var(--ink); font-size: 19px; font-weight: 660; }
+.node-detail { fill: var(--muted); font-size: 15px; }
+.code-label { fill: var(--ink); font-family: ui-monospace, monospace; font-size: 19px; font-weight: 650; }</style>
+    <marker id="kov-roles-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="arrowhead" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="field" x="0.5" y="0.5" width="759" height="275" rx="14"/>
+  <text class="diagram-heading" x="28" y="48">Who does what</text>
+  <path class="link" d="M248 115 H266 Q274 115 274 123 V138 Q274 146 282 146 H302" marker-end="url(#kov-roles-arrow)"/>
+  <path class="link" d="M248 207 H266 Q274 207 274 199 V184 Q274 176 282 176 H302" marker-end="url(#kov-roles-arrow)"/>
+  <path class="link" d="M484 161 H530" marker-end="url(#kov-roles-arrow)"/>
+  <rect class="node" x="28" y="80" width="220" height="72" rx="8"/>
+  <text class="node-name" x="44" y="109">Human approval</text>
+  <text class="node-detail" x="44" y="133">Scope and checks</text>
+  <rect class="node" x="28" y="172" width="220" height="72" rx="8"/>
+  <text class="node-name" x="44" y="201">Coding agent</text>
+  <text class="node-detail" x="44" y="225">Commits the change</text>
+  <rect class="focus" x="304" y="125" width="180" height="72" rx="8"/>
+  <text class="node-name" x="320" y="154">Kov</text>
+  <text class="node-detail" x="320" y="178">Checks the candidate</text>
+  <rect class="node" x="532" y="125" width="200" height="72" rx="8"/>
+  <text class="node-name" x="548" y="154">Recorded results</text>
+  <text class="node-detail" x="548" y="178">Findings and evidence</text>
+</svg></div>
+
+</figure>
+
+<section>
+  <h2>What I agree to before the first edit</h2>
+
+  <p>For the webhook, “fix duplicate payments” leaves a lot of room. Two identical deliveries arriving at the same time should create one transaction. That gives me something I can test. I’d let the agent change the billing code and keep authentication outside its scope. The integration test in Kov’s repo makes that same distinction.</p>
+
+  <div class="example">
+    <p><span class="field-name">Required behaviour</span><br>Two concurrent deliveries create one transaction.</p>
+    <p><span class="field-name">Allowed path</span><br><code>internal/billing/**</code></p>
+    <p><span class="field-name">Forbidden path</span><br><code>internal/auth/**</code></p>
+  </div>
+
+  <p>Kov checks the task contract and gives it a digest. I review that version before recording approval. When the agent brings back a commit, Kov checks the diff against the approved scope and runs the commands the contract calls for. An edit to a forbidden path can stop the run before the test commands execute.</p>
+
+  <p class="references"><a href="https://github.com/niko0xdev/kov/blob/main/tests/vertical_slice_e2e.rs">Read the webhook contract in the integration test</a></p>
+</section>
+
+<section>
+  <h2>I want to see the test fail first</h2>
+
+  <p>A green run can come from a test that exercises the wrong path. For a regression like the duplicate charge, I want to know that the test would have caught the old bug. Kov can run a <code>baseline_red</code> control when the contract calls for one. It applies the same protected test bundle to the base commit and the candidate, looking for the configured failure on the base and a pass on the candidate.</p>
+
+  <figure class="wide">
+  <div class="diagram-frame" tabindex="0" role="group" aria-label="Scrollable diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 304" width="760" height="304" role="img" aria-labelledby="kov-baseline-red-title kov-baseline-red-desc">
+  <title id="kov-baseline-red-title">Does the test catch the old bug?</title>
+  <desc id="kov-baseline-red-desc">The same protected retry test reaches the expected duplicate-charge assertion on the baseline and passes on the fixed candidate.</desc>
+  <defs>
+    <style>svg {
+  --paper: #fafafa;
+  --card: #ffffff;
+  --ink: #1f1e21;
+  --muted: #525252;
+  --rule: #d4d4d4;
+  --accent: #3358d4;
+  --accent-tint: #edf1ff;
+  font-family: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  svg {
+    --paper: #1f1e21;
+    --card: #2a292d;
+    --ink: #fafafa;
+    --muted: #bdbdbd;
+    --rule: #48474d;
+    --accent: #8da4ef;
+    --accent-tint: #292f48;
+  }
+}
+.field { fill: var(--paper); stroke: var(--rule); }
+.node { fill: var(--card); stroke: var(--rule); }
+.focus { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.7; }
+.link { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.arrowhead { fill: var(--muted); }
+.diagram-heading { fill: var(--ink); font-size: 25px; font-weight: 680; }
+.lane-label { fill: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: 1.4px; }
+.node-name { fill: var(--ink); font-size: 19px; font-weight: 660; }
+.node-detail { fill: var(--muted); font-size: 15px; }
+.code-label { fill: var(--ink); font-family: ui-monospace, monospace; font-size: 19px; font-weight: 650; }</style>
+    <marker id="kov-baseline-red-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="arrowhead" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="field" x="0.5" y="0.5" width="759" height="303" rx="14"/>
+  <text class="diagram-heading" x="28" y="48">Does the test catch the old bug?</text>
+  <path class="link" d="M220 127 H258" marker-end="url(#kov-baseline-red-arrow)"/>
+  <path class="link" d="M220 231 H258" marker-end="url(#kov-baseline-red-arrow)"/>
+  <path class="link" d="M472 127 H510" marker-end="url(#kov-baseline-red-arrow)"/>
+  <path class="link" d="M472 231 H510" marker-end="url(#kov-baseline-red-arrow)"/>
+  <rect class="node" x="28" y="91" width="192" height="72" rx="8"/>
+  <text class="node-name" x="44" y="120">Baseline commit</text>
+  <text class="node-detail" x="44" y="144">Before the fix</text>
+  <rect class="node" x="260" y="91" width="212" height="72" rx="8"/>
+  <text class="node-name" x="276" y="120">Retry test</text>
+  <text class="node-detail" x="276" y="144">Protected test bundle</text>
+  <rect class="focus" x="512" y="91" width="220" height="72" rx="8"/>
+  <text class="node-name" x="528" y="120">Expected failure</text>
+  <text class="node-detail" x="528" y="144">Test finds a duplicate</text>
+  <rect class="node" x="28" y="195" width="192" height="72" rx="8"/>
+  <text class="node-name" x="44" y="224">Candidate commit</text>
+  <text class="node-detail" x="44" y="248">With the fix</text>
+  <rect class="node" x="260" y="195" width="212" height="72" rx="8"/>
+  <text class="node-name" x="276" y="224">Retry test</text>
+  <text class="node-detail" x="276" y="248">Same test bundle</text>
+  <rect class="node" x="512" y="195" width="220" height="72" rx="8"/>
+  <text class="node-name" x="528" y="224">Test passes</text>
+  <text class="node-detail" x="528" y="248">One charge recorded</text>
+</svg></div>
+  <figcaption>The baseline run is looking for a specific failure. A timeout or a broken build invalidates that control.</figcaption>
+</figure>
+
+  <p>That adds work. I have to pick a test with a failure I can identify and keep its bundle outside the paths the agent may change. I’d spend that effort on a double-charge bug. For a one-line docs fix, I’d usually pick a single check on the committed file.</p>
+</section>
+
+<section>
+  <h2>A green run belongs to a commit</h2>
+
+  <p>It’s easy to amend a commit after seeing a pass. Once another commit becomes the candidate, I want to see a result for that version. In Kov, <code>kov checkpoint --commit HEAD</code> records the candidate from a clean working tree. Kov combines the commit and tree IDs with the contract and policy digests to identify what the run was about.</p>
+
+  <figure class="wide">
+  <div class="diagram-frame" tabindex="0" role="group" aria-label="Scrollable diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" width="760" height="276" role="img" aria-labelledby="kov-verification-subject-title kov-verification-subject-desc">
+  <title id="kov-verification-subject-title">What the evidence is tied to</title>
+  <desc id="kov-verification-subject-desc">Kov combines the approved contract and policy digests with the candidate commit and tree IDs to identify the subject of a receipt.</desc>
+  <defs>
+    <style>svg {
+  --paper: #fafafa;
+  --card: #ffffff;
+  --ink: #1f1e21;
+  --muted: #525252;
+  --rule: #d4d4d4;
+  --accent: #3358d4;
+  --accent-tint: #edf1ff;
+  font-family: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  svg {
+    --paper: #1f1e21;
+    --card: #2a292d;
+    --ink: #fafafa;
+    --muted: #bdbdbd;
+    --rule: #48474d;
+    --accent: #8da4ef;
+    --accent-tint: #292f48;
+  }
+}
+.field { fill: var(--paper); stroke: var(--rule); }
+.node { fill: var(--card); stroke: var(--rule); }
+.focus { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.7; }
+.link { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.arrowhead { fill: var(--muted); }
+.diagram-heading { fill: var(--ink); font-size: 25px; font-weight: 680; }
+.lane-label { fill: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: 1.4px; }
+.node-name { fill: var(--ink); font-size: 19px; font-weight: 660; }
+.node-detail { fill: var(--muted); font-size: 15px; }
+.code-label { fill: var(--ink); font-family: ui-monospace, monospace; font-size: 19px; font-weight: 650; }</style>
+    <marker id="kov-verification-subject-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="arrowhead" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="field" x="0.5" y="0.5" width="759" height="275" rx="14"/>
+  <text class="diagram-heading" x="28" y="48">What the evidence is tied to</text>
+  <path class="link" d="M244 115 H259 Q267 115 267 123 V138 Q267 146 275 146 H290" marker-end="url(#kov-verification-subject-arrow)"/>
+  <path class="link" d="M244 207 H259 Q267 207 267 199 V184 Q267 176 275 176 H290" marker-end="url(#kov-verification-subject-arrow)"/>
+  <path class="link" d="M526 161 H566" marker-end="url(#kov-verification-subject-arrow)"/>
+  <rect class="node" x="28" y="80" width="216" height="72" rx="8"/>
+  <text class="node-name" x="44" y="109">Contract and policy</text>
+  <text class="node-detail" x="44" y="133">Canonical digests</text>
+  <rect class="node" x="28" y="172" width="216" height="72" rx="8"/>
+  <text class="node-name" x="44" y="201">Commit and tree</text>
+  <text class="node-detail" x="44" y="225">Git object IDs</text>
+  <rect class="focus" x="292" y="125" width="234" height="72" rx="8"/>
+  <text class="node-name" x="308" y="154">Verification subject</text>
+  <text class="node-detail" x="308" y="178">Identifies what was checked</text>
+  <rect class="node" x="568" y="125" width="164" height="72" rx="8"/>
+  <text class="node-name" x="584" y="154">Receipt</text>
+  <text class="node-detail" x="584" y="178">Result and subject</text>
+</svg></div>
+  <figcaption>Change the commit and the next gate run has a different subject, even when the contract is unchanged.</figcaption>
+</figure>
+
+  <p>Once the required checks and any required review have passed, <code>kov finish</code> writes <code>.kov/evidence.md</code> for a human and <code>.kov/evidence.json</code> for a tool. The workspace keeps state in SQLite. I can open the same worktree from a new agent session and ask <code>kov next</code> what’s allowed, with the approval and findings still on disk.</p>
+
+  <p class="references"><a href="https://github.com/niko0xdev/kov/blob/main/docs/architecture/README.md">See how Kov binds evidence to a candidate</a></p>
+</section>
+
+<section>
+  <h2>My first run ends locally</h2>
+
+  <p>I’d try <code>local_only</code> on a scratch repository first. A successful finish gives me <code>LOCAL_DONE</code> and a report I can inspect. I can then decide how much of that workflow is worth keeping for day-to-day changes.</p>
+
+  <figure class="wide">
+  <div class="diagram-frame" tabindex="0" role="group" aria-label="Scrollable diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 308" width="760" height="308" role="img" aria-labelledby="kov-delivery-title kov-delivery-desc">
+  <title id="kov-delivery-title">Where the result can take you</title>
+  <desc id="kov-delivery-desc">Local verification can finish with LOCAL_DONE. A protected CI verifier evaluates approval, evidence and repository controls before determining merge eligibility.</desc>
+  <defs>
+    <style>svg {
+  --paper: #fafafa;
+  --card: #ffffff;
+  --ink: #1f1e21;
+  --muted: #525252;
+  --rule: #d4d4d4;
+  --accent: #3358d4;
+  --accent-tint: #edf1ff;
+  font-family: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  svg {
+    --paper: #1f1e21;
+    --card: #2a292d;
+    --ink: #fafafa;
+    --muted: #bdbdbd;
+    --rule: #48474d;
+    --accent: #8da4ef;
+    --accent-tint: #292f48;
+  }
+}
+.field { fill: var(--paper); stroke: var(--rule); }
+.node { fill: var(--card); stroke: var(--rule); }
+.focus { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.7; }
+.link { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.arrowhead { fill: var(--muted); }
+.diagram-heading { fill: var(--ink); font-size: 25px; font-weight: 680; }
+.lane-label { fill: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: 1.4px; }
+.node-name { fill: var(--ink); font-size: 19px; font-weight: 660; }
+.node-detail { fill: var(--muted); font-size: 15px; }
+.code-label { fill: var(--ink); font-family: ui-monospace, monospace; font-size: 19px; font-weight: 650; }</style>
+    <marker id="kov-delivery-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="arrowhead" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="field" x="0.5" y="0.5" width="759" height="307" rx="14"/>
+  <text class="diagram-heading" x="28" y="48">Where the result can take you</text>
+  <path class="link" d="M332 125 H386" marker-end="url(#kov-delivery-arrow)"/>
+  <path class="link" d="M332 233 H386" marker-end="url(#kov-delivery-arrow)"/>
+  <rect class="node" x="28" y="89" width="304" height="72" rx="8"/>
+  <text class="node-name" x="44" y="118">Finish a local task</text>
+  <text class="node-detail" x="44" y="142">Required evidence is current</text>
+  <rect class="node" x="388" y="89" width="344" height="72" rx="8"/>
+  <text class="code-label" x="404" y="118">LOCAL_DONE</text>
+  <text class="node-detail" x="404" y="142">Keep the report for your review</text>
+  <rect class="node" x="28" y="197" width="304" height="72" rx="8"/>
+  <text class="node-name" x="44" y="226">Protected CI</text>
+  <text class="node-detail" x="44" y="250">Verifies approval, evidence, and queue</text>
+  <rect class="focus" x="388" y="197" width="344" height="72" rx="8"/>
+  <text class="node-name" x="404" y="226">Merge eligibility</text>
+  <text class="node-detail" x="404" y="250">Evaluated under the protected policy</text>
+</svg></div>
+
+</figure>
+
+  <p>For a protected merge, the verifier needs authenticated approval and trusted evidence for the exact candidate, along with the branch and merge-queue controls your policy requires. The GitHub workflow in the repo is a starting point. It requires a separately wired verifier and trusted inputs before it can issue that decision.</p>
+
+  <p class="references"><a href="https://github.com/niko0xdev/kov/tree/main/integrations/github">Read what the GitHub integration requires</a></p>
+</section>
+
+<section>
+  <h2>Try it on a small change</h2>
+
+  <p>The <a href="https://github.com/niko0xdev/kov#quick-setup">README has an installer for each supported agent</a>. Here’s the Codex command for macOS ARM64 or Linux x86-64.</p>
+
+  <pre tabindex="0"><code>curl -fsSL https://github.com/niko0xdev/kov/releases/latest/download/setup.sh | bash -s -- codex</code></pre>
+
+  <p>The <a href="https://github.com/niko0xdev/kov/blob/main/docs/getting-started.md">scratch-repository walkthrough</a> has a small task you can do without wiring CI. Have the agent add a line to a README, check that line in the commit, and open the report. I’m interested in whether the report gives you what you’d want to see before signing off. If something’s missing, <a href="https://github.com/niko0xdev/kov/issues">tell me on GitHub</a>.</p>
+</section>
+
+</article>
+</main>
+</body>
+</html>
