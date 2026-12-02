@@ -76,6 +76,8 @@ pub enum TaskEvent {
         passed: bool,
         blocked: bool,
         infra_error: bool,
+        #[serde(default)]
+        amendment_required: bool,
         failed_obligations: Vec<String>,
         failure_signature: String,
         at: DateTime<Utc>,
@@ -104,6 +106,22 @@ pub enum TaskEvent {
     AmendmentProposed {
         proposed_revision: u64,
         reason: String,
+        #[serde(default)]
+        canonical_digest: Option<Digest>,
+        #[serde(default)]
+        policy_digest: Option<Digest>,
+        #[serde(default)]
+        delivery_action: Option<DeliveryAction>,
+        #[serde(default)]
+        judge_required: Option<bool>,
+        #[serde(default)]
+        max_iterations: Option<u64>,
+        #[serde(default)]
+        max_wall_time_minutes: Option<u64>,
+        #[serde(default)]
+        stagnation_threshold: Option<u64>,
+        #[serde(default)]
+        max_infrastructure_retries: Option<u64>,
         at: DateTime<Utc>,
     },
     Suspended {

@@ -395,6 +395,7 @@ impl TaskStore {
                 passed: false,
                 blocked: false,
                 infra_error: true,
+                amendment_required: false,
                 failed_obligations: Vec::new(),
                 failure_signature: "INTERRUPTED_GATE_ATTEMPT".to_string(),
                 at: now,
@@ -466,6 +467,7 @@ impl TaskStore {
         passed: bool,
         blocked: bool,
         infra_error: bool,
+        amendment_required: bool,
         failed_obligations: Vec<String>,
         failure_signature: String,
         observation_ref: Option<&Digest>,
@@ -498,6 +500,8 @@ impl TaskStore {
             "BLOCKED"
         } else if infra_error {
             "INFRA_ERROR"
+        } else if amendment_required {
+            "AMENDMENT_REQUIRED"
         } else {
             "FAIL"
         };
@@ -522,6 +526,7 @@ impl TaskStore {
             passed,
             blocked,
             infra_error,
+            amendment_required,
             failed_obligations,
             failure_signature,
             at: now,

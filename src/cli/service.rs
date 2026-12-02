@@ -1576,12 +1576,14 @@ impl CommandService {
             )
         };
 
+        let amendment_required = !scope_report.passed && !scope_report.inconclusive;
         let updated = store.finalize_gate_attempt(
             &proj.task_id,
             &reserved,
             passed,
             any_blocked,
             false,
+            amendment_required,
             failed_obligations,
             failure_sig,
             None,
@@ -1595,6 +1597,8 @@ impl CommandService {
             (ExitCode::Ok, "PASS", "ALL_HARD_GATES_PASSED")
         } else if updated.state == TaskState::CircuitBreaker {
             (ExitCode::CircuitBreaker, "FAIL", "CIRCUIT_BREAKER_TRIPPED")
+        } else if updated.state == TaskState::AmendmentRequired {
+            (ExitCode::PolicyDenied, "FAIL", "AMENDMENT_REQUIRED")
         } else if any_blocked {
             (
                 ExitCode::CapabilityUnavailable,
@@ -1907,7 +1911,7 @@ impl CommandService {
             "DELIVERY_SYNCED",
         );
         env.observed_scm_status = Some(serde_json::to_value(&obs)?);
-        env.delivery_outcome = if updated.state.is_terminal() {
+        env.delivery_outcome = if updated.state.is_terminal() || updated.state == TaskState::PrReady {
             Some(updated.state.as_str().to_string())
         } else {
             None
@@ -2243,6 +2247,12 @@ impl CommandService {
         let AmendSubcmd::Propose { input } = &cmd.action;
         let raw_yaml = fs::read_to_string(input)?;
         let proposed = ContractCompiler::parse_yaml(&raw_yaml)?;
+        if proposed.metadata.task_id != proj.task_id {
+            return Err(KovError::contract_invalid(
+                "TASK_ID_MISMATCH",
+                "amended contract metadata.task_id does not match initialized task",
+            ));
+        }
         let next_rev = proj.contract_revision.unwrap_or(0) + 1;
         if proposed.metadata.revision < next_rev {
             return Err(KovError::contract_invalid(
@@ -2266,13 +2276,21 @@ impl CommandService {
             canonical_json,
             canonical_digest: canon_digest.clone(),
             raw_digest: raw_digest.clone(),
-            policy_digest,
+            policy_digest: policy_digest.clone(),
         };
         store.save_contract_version(&snapshot, &raw_yaml, false)?;
 
         let ev = TaskEvent::AmendmentProposed {
             proposed_revision: proposed.metadata.revision,
             reason: format!("proposed revision {} ({})", proposed.metadata.revision, canon_digest),
+            canonical_digest: Some(canon_digest),
+            policy_digest: Some(policy_digest),
+            delivery_action: Some(proposed.on_pass.action),
+            judge_required: Some(proposed.soft_gates.required),
+            max_iterations: Some(proposed.limits.max_iterations),
+            max_wall_time_minutes: Some(proposed.limits.max_wall_time_minutes),
+            stagnation_threshold: Some(proposed.limits.stagnation_threshold),
+            max_infrastructure_retries: Some(proposed.limits.max_infrastructure_retries),
             at: now,
         };
         let updated = store.apply_event(

@@ -550,6 +550,7 @@ impl StateReducer {
                 passed,
                 blocked,
                 infra_error,
+                amendment_required,
                 failed_obligations,
                 failure_signature,
                 at,
@@ -578,6 +579,10 @@ impl StateReducer {
                 } else if *blocked {
                     next.last_blocker_reason = Some(failure_signature.clone());
                     next.state = TaskState::Blocked;
+                } else if *amendment_required {
+                    next.pre_pause_state = Some(TaskState::GateFailed);
+                    next.last_blocker_reason = Some(failure_signature.clone());
+                    next.state = TaskState::AmendmentRequired;
                 } else if *passed && subject_still_current {
                     next.last_gate_subject_digest = Some(subject_digest.clone());
                     next.budget.stagnation_count = 0;
@@ -759,9 +764,53 @@ impl StateReducer {
                     }
                 }
             }
-            TaskEvent::AmendmentProposed { reason, at, .. } => {
+            TaskEvent::AmendmentProposed {
+                proposed_revision,
+                reason,
+                canonical_digest,
+                policy_digest,
+                delivery_action,
+                judge_required,
+                max_iterations,
+                max_wall_time_minutes,
+                stagnation_threshold,
+                max_infrastructure_retries,
+                at,
+            } => {
                 next.budget.observe_time(*at);
-                next.pre_pause_state = Some(proj.state);
+                if proj.state != TaskState::AmendmentRequired {
+                    next.pre_pause_state = Some(proj.state);
+                }
+                next.contract_revision = Some(*proposed_revision);
+                if let Some(d) = canonical_digest {
+                    next.active_contract_digest = Some(d.clone());
+                }
+                if let Some(p) = policy_digest {
+                    next.active_policy_digest = Some(p.clone());
+                }
+                if let Some(da) = delivery_action {
+                    next.delivery_action = *da;
+                }
+                if let Some(jr) = judge_required {
+                    next.judge_required = *jr;
+                }
+                if let Some(v) = max_iterations {
+                    next.budget.max_iterations = *v;
+                }
+                if let Some(v) = max_wall_time_minutes {
+                    next.budget.max_wall_time_minutes = *v;
+                }
+                if let Some(v) = stagnation_threshold {
+                    next.budget.stagnation_threshold = *v;
+                }
+                if let Some(v) = max_infrastructure_retries {
+                    next.budget.max_infrastructure_retries = *v;
+                }
+                next.approval_id = None;
+                next.approval_trust_class = None;
+                next.last_gate_subject_digest = None;
+                next.last_judge_subject_digest = None;
+                next.last_judge_passed = None;
                 next.last_blocker_reason = Some(reason.clone());
                 next.state = TaskState::AmendmentRequired;
             }
@@ -806,6 +855,7 @@ impl StateReducer {
                         TaskState::Suspended,
                         TaskState::Blocked,
                         TaskState::CircuitBreaker,
+                        TaskState::AmendmentRequired,
                     ],
                 )?;
                 next.budget.max_iterations += *granted_extra_iterations;
