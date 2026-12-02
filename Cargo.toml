@@ -1,11 +1,11 @@
 [package]
 name = "kov"
-version = "0.4.1"
+version = "0.4.2"
 edition = "2024"
 rust-version = "1.98"
 license = "Apache-2.0"
 description = "Kov — Task Contract & Deterministic Gatekeeper"
-repository = "https://github.com/niko0xdev/kov100x"
+repository = "https://github.com/niko0xdev/kov"
 readme = "README.md"
 
 [lib]

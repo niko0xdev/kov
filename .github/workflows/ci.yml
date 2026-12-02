@@ -30,10 +30,14 @@ jobs:
           go-version-file: tests/fixtures/go-webhook/go.mod
           cache: false
 
-      - name: Check installer syntax
+      - name: Check installer and distribution script syntax
         run: |
           bash -n setup.sh
           bash -n scripts/package-binary.sh
+          bash -n scripts/mirror-release.sh
+
+      - name: Static analysis (clippy -D warnings)
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Test Kov
-        run: cargo test --locked
+        run: cargo test --all-targets --locked
