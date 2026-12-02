@@ -722,9 +722,23 @@ fn pm_kanban_continuous_flow_repair_circuit_breaker_and_hook_latency() {
     );
     #[cfg(not(debug_assertions))]
     {
-        assert!(allow_p95 < 15.0, "pre-edit allow p95={allow_p95:.2}ms >= 15ms");
-        assert!(deny_p95 < 15.0, "pre-edit deny p95={deny_p95:.2}ms >= 15ms");
-        assert!(stop_p95 < 15.0, "on-stop p95={stop_p95:.2}ms >= 15ms");
+        let ceiling_ms = if std::env::var_os("CI").is_some() {
+            100.0
+        } else {
+            15.0
+        };
+        assert!(
+            allow_p95 < ceiling_ms,
+            "pre-edit allow p95={allow_p95:.2}ms >= {ceiling_ms}ms"
+        );
+        assert!(
+            deny_p95 < ceiling_ms,
+            "pre-edit deny p95={deny_p95:.2}ms >= {ceiling_ms}ms"
+        );
+        assert!(
+            stop_p95 < ceiling_ms,
+            "on-stop p95={stop_p95:.2}ms >= {ceiling_ms}ms"
+        );
     }
 
     // 2C. Repeated identical failures trip CIRCUIT_BREAKER

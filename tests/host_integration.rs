@@ -3,9 +3,8 @@ mod common;
 use common::{commit_file, init_git_repo, kov_bin, run_kov};
 use serde_json::{Value, json};
 use std::fs;
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use tempfile::TempDir;
 
 #[test]
@@ -38,33 +37,39 @@ fn host_cli_install_uninstall_and_doctor_integration() {
     assert_eq!(dv["status"], "OK");
     assert!(dv["data"]["hosts"].as_array().unwrap().len() == 3);
 
-    // Execute real native hook wrappers (Claude & Codex) with kov binary on PATH
-    let claude_hook = home.path().join(".claude/plugins/kov/scripts/kov-hook-claude.sh");
-    let codex_hook = home.path().join(".codex/plugins/kov/scripts/kov-hook-codex.sh");
+    // Execute real native hook wrappers (Claude & Codex) with kov binary on PATH (Unix sh)
+    #[cfg(unix)]
+    {
+        use std::io::Write;
+        use std::process::Stdio;
 
-    run_kov(ws, &["init", "HOST-1", "--json"]);
-    let hook_payload = json!({
-        "cwd": ws.display().to_string(),
-        "tool_name": "Edit",
-        "tool_input": { "file_path": "src/app.txt" }
-    })
-    .to_string();
+        let claude_hook = home.path().join(".claude/plugins/kov/scripts/kov-hook-claude.sh");
+        let codex_hook = home.path().join(".codex/plugins/kov/scripts/kov-hook-codex.sh");
 
-    for script in [&claude_hook, &codex_hook] {
-        let mut child = Command::new("bash")
-            .arg(script)
-            .arg("pre-edit")
-            .current_dir(ws)
-            .env("KOV_BIN", kov_bin())
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .unwrap();
-        child.stdin.as_mut().unwrap().write_all(hook_payload.as_bytes()).unwrap();
-        let out = child.wait_with_output().unwrap();
-        let stdout = String::from_utf8_lossy(&out.stdout);
-        assert!(stdout.contains("deny"), "expected pre-approval deny from {}: {stdout}", script.display());
+        run_kov(ws, &["init", "HOST-1", "--json"]);
+        let hook_payload = json!({
+            "cwd": ws.display().to_string(),
+            "tool_name": "Edit",
+            "tool_input": { "file_path": "src/app.txt" }
+        })
+        .to_string();
+
+        for script in [&claude_hook, &codex_hook] {
+            let mut child = Command::new("bash")
+                .arg(script)
+                .arg("pre-edit")
+                .current_dir(ws)
+                .env("KOV_BIN", kov_bin())
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .unwrap();
+            child.stdin.as_mut().unwrap().write_all(hook_payload.as_bytes()).unwrap();
+            let out = child.wait_with_output().unwrap();
+            let stdout = String::from_utf8_lossy(&out.stdout);
+            assert!(stdout.contains("deny"), "expected pre-approval deny from {}: {stdout}", script.display());
+        }
     }
 
     // Uninstall cleanly
@@ -92,8 +97,12 @@ fn exported_schemas_match_live_schemars_output_without_drift() {
     for entry in fs::read_dir(&checked_in).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name();
-        let expected = fs::read_to_string(entry.path()).unwrap();
-        let actual = fs::read_to_string(tmp.path().join(&name)).unwrap();
+        let expected = fs::read_to_string(entry.path())
+            .unwrap()
+            .replace("\r\n", "\n");
+        let actual = fs::read_to_string(tmp.path().join(&name))
+            .unwrap()
+            .replace("\r\n", "\n");
         assert_eq!(
             expected,
             actual,
